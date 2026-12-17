@@ -1,4 +1,64 @@
 import { Member } from '@/types';
+import { MEMBERSHIP_FEES } from '@/lib/constants';
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+export interface MembershipFeeBreakdown {
+  year: number;
+  joiningMonthNumber: number; // 1 - 12
+  joiningMonthName: string;
+  periodLabel: string;
+  monthsCount: number;
+  registrationFee: number;
+  monthlySubscriptionFee: number;
+  subscriptionTotal: number;
+  totalAmount: number;
+}
+
+/**
+ * Calculates KPNS membership registration + pro-rata monthly subscription fee
+ * from the joining month through December of that year.
+ */
+export function calculateMembershipFeeBreakdown(date: Date = new Date()): MembershipFeeBreakdown {
+  const validDate = isNaN(date.getTime()) ? new Date() : date;
+  const year = validDate.getFullYear();
+  const joiningMonthNumber = validDate.getMonth() + 1;
+  const joiningMonthName = MONTH_NAMES[joiningMonthNumber - 1];
+  const monthsCount = 12 - joiningMonthNumber + 1;
+  const registrationFee = MEMBERSHIP_FEES.registrationFee;
+  const monthlySubscriptionFee = MEMBERSHIP_FEES.monthlySubscriptionFee;
+  const subscriptionTotal = monthsCount * monthlySubscriptionFee;
+  const totalAmount = registrationFee + subscriptionTotal;
+  const periodLabel =
+    joiningMonthNumber === 12
+      ? `December ${year}`
+      : `${joiningMonthName} – December ${year}`;
+
+  return {
+    year,
+    joiningMonthNumber,
+    joiningMonthName,
+    periodLabel,
+    monthsCount,
+    registrationFee,
+    monthlySubscriptionFee,
+    subscriptionTotal,
+    totalAmount,
+  };
+}
 
 /**
  * Calculates profile completion percentage and list of missing fields.

@@ -129,6 +129,12 @@ export const DONATION_BANK_DETAILS = {
   upiIntentUrl: 'upi://pay?pa=50171492459@indianbk&pn=Khejurda%20Palliunnyayan%20Narayan%20Sangha&cu=INR',
 };
 
+export const MEMBERSHIP_FEES = {
+  registrationFee: 51,
+  monthlySubscriptionFee: 30,
+  currencySymbol: '₹',
+};
+
 export const CLUB_COORDINATES = {
   lat: '21.8986° N',
   long: '87.5332° E',

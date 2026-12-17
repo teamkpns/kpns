@@ -82,6 +82,17 @@ export interface Application {
   rejectionReason?: string;
   reviewedBy?: string;
   reviewedAt?: string;
+
+  // Terms & Payment Info
+  termsAccepted?: boolean;
+  paymentMode?: 'OFFLINE' | 'ONLINE';
+  registrationFee?: number;
+  monthlySubscriptionFee?: number;
+  subscriptionMonths?: number;
+  subscriptionPeriod?: string;
+  subscriptionTotal?: number;
+  totalPayableAmount?: number;
+  paymentReference?: string;
 }
 
 export interface ActivityLog {

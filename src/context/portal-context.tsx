@@ -344,6 +344,15 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             rejectionReason: a.rejection_reason,
             reviewedBy: a.reviewed_by,
             reviewedAt: a.reviewed_at,
+            termsAccepted: a.terms_accepted ?? undefined,
+            paymentMode: a.payment_mode ?? undefined,
+            registrationFee: a.registration_fee ?? undefined,
+            monthlySubscriptionFee: a.monthly_subscription_fee ?? undefined,
+            subscriptionMonths: a.subscription_months ?? undefined,
+            subscriptionPeriod: a.subscription_period ?? undefined,
+            subscriptionTotal: a.subscription_total ?? undefined,
+            totalPayableAmount: a.total_payable_amount ?? undefined,
+            paymentReference: a.payment_reference ?? undefined,
           }));
           setApplications(mappedApps);
         }
@@ -833,6 +842,22 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         ]);
         if (error) {
           console.warn('Supabase application sync error:', error);
+        } else {
+          // Best-effort sync of payment & terms metadata (ignored gracefully if DB columns aren't migrated)
+          await supabase
+            .from('applications')
+            .update({
+              terms_accepted: newApp.termsAccepted ?? true,
+              payment_mode: newApp.paymentMode ?? null,
+              registration_fee: newApp.registrationFee ?? null,
+              monthly_subscription_fee: newApp.monthlySubscriptionFee ?? null,
+              subscription_months: newApp.subscriptionMonths ?? null,
+              subscription_period: newApp.subscriptionPeriod ?? null,
+              subscription_total: newApp.subscriptionTotal ?? null,
+              total_payable_amount: newApp.totalPayableAmount ?? null,
+              payment_reference: newApp.paymentReference ?? null,
+            })
+            .eq('id', newApp.id);
         }
       } catch (err) {
         console.warn('Supabase application sync bypassed:', err);

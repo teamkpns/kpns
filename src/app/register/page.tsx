@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -20,18 +20,23 @@ import {
   UserOutlined,
   HomeOutlined,
   CheckCircleOutlined,
-  SendOutlined,
   ArrowLeftOutlined,
   ArrowRightOutlined,
   EditOutlined,
   SafetyCertificateOutlined,
+  FileProtectOutlined,
+  CreditCardOutlined,
+  SendOutlined,
 } from '@ant-design/icons';
 import { Header } from '@/components/common/Header';
 import { Footer } from '@/components/common/Footer';
 import { MobileBottomNav } from '@/components/common/MobileBottomNav';
+import { MembershipTermsStep, MEMBERSHIP_TERMS } from '@/components/register/MembershipTermsStep';
+import { PaymentStep, PaymentModeOption } from '@/components/register/PaymentStep';
+import { SubmissionStep } from '@/components/register/SubmissionStep';
 import { usePortal } from '@/context/portal-context';
 import { BLOOD_GROUPS, INDIAN_STATES, WEST_BENGAL_DISTRICTS, KPNS_COLORS } from '@/lib/constants';
-import { maskAadhaar, formatDate } from '@/lib/utils';
+import { maskAadhaar, formatDate, calculateMembershipFeeBreakdown } from '@/lib/utils';
 import dayjs from 'dayjs';
 
 const { Option } = Select;
@@ -43,7 +48,13 @@ export default function RegisterPage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [form] = Form.useForm();
   const [confirmed, setConfirmed] = useState(false);
+  const [checkedTerms, setCheckedTerms] = useState<Record<number, boolean>>({});
+  const [declarationChecked, setDeclarationChecked] = useState(false);
+  const [paymentMode, setPaymentMode] = useState<PaymentModeOption | null>(null);
+  const [paymentReference, setPaymentReference] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const feeBreakdown = useMemo(() => calculateMembershipFeeBreakdown(new Date()), []);
   const [formData, setFormData] = useState<any>({
     country: 'India',
     state: 'West Bengal',
@@ -54,7 +65,14 @@ export default function RegisterPage() {
   });
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null);
 
-  // Step 1 -> Step 2 validation
+  const goToStep = (step: number) => {
+    setCurrentStep(step);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  // Step navigation & validation
   const handleNextStep = async () => {
     try {
       if (currentStep === 0) {
@@ -92,7 +110,7 @@ export default function RegisterPage() {
           ...values,
           dob: values.dob ? values.dob.format('YYYY-MM-DD') : '',
         }));
-        setCurrentStep(1);
+        goToStep(1);
       } else if (currentStep === 1) {
         const values = await form.validateFields([
           'houseNumber',
@@ -106,7 +124,26 @@ export default function RegisterPage() {
           'pincode',
         ]);
         setFormData((prev: any) => ({ ...prev, ...values }));
-        setCurrentStep(2);
+        goToStep(2);
+      } else if (currentStep === 2) {
+        if (!confirmed) {
+          message.warning('Please confirm that the information provided is correct.');
+          return;
+        }
+        goToStep(3);
+      } else if (currentStep === 3) {
+        const allTermsAccepted = MEMBERSHIP_TERMS.every((term) => !!checkedTerms[term.id]);
+        if (!allTermsAccepted || !declarationChecked) {
+          message.warning('Please read and tick every term and the declaration before proceeding.');
+          return;
+        }
+        goToStep(4);
+      } else if (currentStep === 4) {
+        if (!paymentMode) {
+          message.warning('Please select Offline or Online payment to proceed.');
+          return;
+        }
+        goToStep(5);
       }
     } catch {
       message.error('Please fill in all required fields marked with *');
@@ -114,12 +151,30 @@ export default function RegisterPage() {
   };
 
   const handlePrevStep = () => {
-    setCurrentStep((prev) => Math.max(0, prev - 1));
+    goToStep(Math.max(0, currentStep - 1));
+  };
+
+  const handleToggleTerm = (id: number, checked: boolean) => {
+    setCheckedTerms((prev) => ({ ...prev, [id]: checked }));
   };
 
   const handleSubmit = () => {
     if (!confirmed) {
       message.warning('Please confirm that the information provided is correct.');
+      goToStep(2);
+      return;
+    }
+
+    const allTermsAccepted = MEMBERSHIP_TERMS.every((term) => !!checkedTerms[term.id]);
+    if (!allTermsAccepted || !declarationChecked) {
+      message.warning('Please read and tick every term and the declaration before submitting.');
+      goToStep(3);
+      return;
+    }
+
+    if (!paymentMode) {
+      message.warning('Please choose a payment option before submitting.');
+      goToStep(4);
       return;
     }
 
@@ -143,7 +198,24 @@ export default function RegisterPage() {
         state: formData.state || 'West Bengal',
         country: formData.country || 'India',
         pincode: formData.pincode,
+        termsAccepted: true,
+        paymentMode,
+        registrationFee: feeBreakdown.registrationFee,
+        monthlySubscriptionFee: feeBreakdown.monthlySubscriptionFee,
+        subscriptionMonths: feeBreakdown.monthsCount,
+        subscriptionPeriod: feeBreakdown.periodLabel,
+        subscriptionTotal: feeBreakdown.subscriptionTotal,
+        totalPayableAmount: feeBreakdown.totalAmount,
+        paymentReference: paymentReference.trim() || undefined,
       });
+
+      if (typeof window !== 'undefined') {
+        try {
+          sessionStorage.setItem('kpns_last_submitted_app', JSON.stringify(newApp));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
 
       setSubmitting(false);
       message.success('Application submitted successfully!');
@@ -159,7 +231,7 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col pb-20 lg:pb-12">
       <Header />
 
-      <main className="max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+      <main className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {/* Header Title */}
         <div className="text-center mb-6 sm:mb-8 space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-[#3447AA]">
@@ -169,7 +241,7 @@ export default function RegisterPage() {
             KPNS Membership Application
           </h1>
           <p className="text-xs sm:text-sm text-gray-500">
-            Join খেজুরদা পল্লীউন্নয়ন নারায়ণ সংঘ in 4 easy steps.
+            Join খেজুরদা পল্লীউন্নয়ন নারায়ণ সংঘ in 6 easy steps.
           </p>
         </div>
 
@@ -182,6 +254,8 @@ export default function RegisterPage() {
               { title: 'Personal', icon: <UserOutlined /> },
               { title: 'Address', icon: <HomeOutlined /> },
               { title: 'Review', icon: <CheckCircleOutlined /> },
+              { title: 'Terms', icon: <FileProtectOutlined /> },
+              { title: 'Payment', icon: <CreditCardOutlined /> },
               { title: 'Submit', icon: <SendOutlined /> },
             ]}
           />
@@ -484,7 +558,7 @@ export default function RegisterPage() {
               </div>
             )}
 
-            {/* STEP 3: REVIEW & SUBMIT */}
+            {/* STEP 3: REVIEW */}
             {currentStep === 2 && (
               <div className="space-y-6">
                 <div className="border-b border-gray-100 pb-3 mb-2">
@@ -509,7 +583,7 @@ export default function RegisterPage() {
                       type="text"
                       size="small"
                       icon={<EditOutlined />}
-                      onClick={() => setCurrentStep(0)}
+                      onClick={() => goToStep(0)}
                       className="text-[#3447AA] font-semibold text-xs"
                     >
                       Edit
@@ -558,7 +632,7 @@ export default function RegisterPage() {
                       type="text"
                       size="small"
                       icon={<EditOutlined />}
-                      onClick={() => setCurrentStep(1)}
+                      onClick={() => goToStep(1)}
                       className="text-[#3447AA] font-semibold text-xs"
                     >
                       Edit
@@ -628,16 +702,55 @@ export default function RegisterPage() {
                   <Button
                     type="primary"
                     size="large"
-                    icon={<SendOutlined />}
-                    loading={submitting}
+                    icon={<ArrowRightOutlined />}
                     disabled={!confirmed}
-                    onClick={handleSubmit}
-                    className="bg-[#3447AA] hover:bg-[#283887] font-bold text-sm h-11 px-7 rounded-xl shadow-md"
+                    onClick={handleNextStep}
+                    className="bg-[#3447AA] hover:bg-[#283887] font-bold text-sm h-11 px-6 rounded-xl shadow-md flex items-center gap-2"
                   >
-                    Submit Application
+                    Proceed to Terms &amp; Conditions
                   </Button>
                 </div>
               </div>
+            )}
+
+            {/* STEP 4: MEMBERSHIP TERMS & CONDITIONS */}
+            {currentStep === 3 && (
+              <MembershipTermsStep
+                checkedTerms={checkedTerms}
+                onToggleTerm={handleToggleTerm}
+                declarationChecked={declarationChecked}
+                onToggleDeclaration={setDeclarationChecked}
+                onBack={handlePrevStep}
+                onNext={handleNextStep}
+              />
+            )}
+
+            {/* STEP 5: PAYMENT */}
+            {currentStep === 4 && (
+              <PaymentStep
+                feeBreakdown={feeBreakdown}
+                paymentMode={paymentMode}
+                onSelectPaymentMode={setPaymentMode}
+                paymentReference={paymentReference}
+                onChangePaymentReference={setPaymentReference}
+                members={members}
+                onBack={handlePrevStep}
+                onNext={handleNextStep}
+              />
+            )}
+
+            {/* STEP 6: FINAL SUBMISSION */}
+            {currentStep === 5 && (
+              <SubmissionStep
+                formData={formData}
+                feeBreakdown={feeBreakdown}
+                paymentMode={paymentMode}
+                paymentReference={paymentReference}
+                onEditStep={goToStep}
+                onBack={handlePrevStep}
+                onSubmit={handleSubmit}
+                submitting={submitting}
+              />
             )}
           </Form>
         </div>

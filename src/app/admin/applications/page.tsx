@@ -26,6 +26,8 @@ import {
   PhoneOutlined,
   MailOutlined,
   SafetyCertificateOutlined,
+  DownloadOutlined,
+  CreditCardOutlined,
 } from '@ant-design/icons';
 import { AdminLayout } from '@/components/layouts/AdminLayout';
 import { StatusTag } from '@/components/common/StatusTag';
@@ -33,13 +35,14 @@ import { AadhaarMask } from '@/components/common/AadhaarMask';
 import { usePortal } from '@/context/portal-context';
 import { Application } from '@/types';
 import { formatDate, generateSuggestedMemberId } from '@/lib/utils';
+import { downloadApplicationPdf } from '@/lib/application-pdf';
 import dayjs from 'dayjs';
 
 const { Option } = Select;
 
 export default function AdminApplicationsPage() {
   const { message } = App.useApp();
-  const { applications, approveApplication, rejectApplication } = usePortal();
+  const { applications, approveApplication, rejectApplication, clubSettings } = usePortal();
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
@@ -225,6 +228,14 @@ export default function AdminApplicationsPage() {
                     >
                       View Application
                     </Button>
+                    <Button
+                      icon={<DownloadOutlined />}
+                      onClick={() => downloadApplicationPdf(app, clubSettings)}
+                      className="rounded-xl font-bold text-xs h-9 shrink-0"
+                      title="Download PDF"
+                    >
+                      PDF
+                    </Button>
                     {app.status === 'PENDING' && (
                       <Button
                         type="primary"
@@ -281,6 +292,15 @@ export default function AdminApplicationsPage() {
                         >
                           View
                         </Button>
+                        <Button
+                          size="small"
+                          icon={<DownloadOutlined />}
+                          onClick={() => downloadApplicationPdf(app, clubSettings)}
+                          className="rounded-lg text-xs"
+                          title="Download Application PDF"
+                        >
+                          PDF
+                        </Button>
                         {app.status === 'PENDING' && (
                           <>
                             <Button
@@ -326,6 +346,15 @@ export default function AdminApplicationsPage() {
           onCancel={() => setViewModalOpen(false)}
           width={650}
           footer={[
+            selectedApp && (
+              <Button
+                key="pdf"
+                icon={<DownloadOutlined />}
+                onClick={() => downloadApplicationPdf(selectedApp, clubSettings)}
+              >
+                Download PDF
+              </Button>
+            ),
             selectedApp?.status === 'PENDING' && (
               <Button
                 key="reject"
@@ -456,6 +485,47 @@ export default function AdminApplicationsPage() {
                     <span className="text-gray-400">Pincode:</span>
                     <p className="font-bold text-gray-900">{selectedApp.pincode}</p>
                   </div>
+                </div>
+              </div>
+
+              {/* Fee & Payment Section */}
+              <div className="border border-gray-100 rounded-2xl p-4 space-y-2">
+                <h4 className="font-bold text-[#3447AA] uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                  <CreditCardOutlined /> Fee &amp; Payment Details
+                </h4>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div>
+                    <span className="text-gray-400">Payment Mode:</span>
+                    <p className="font-bold text-gray-900">
+                      {selectedApp.paymentMode === 'ONLINE'
+                        ? 'Online (UPI / Bank)'
+                        : selectedApp.paymentMode === 'OFFLINE'
+                          ? 'Offline (Cash)'
+                          : '—'}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-gray-400">Total Payable:</span>
+                    <p className="font-bold text-[#3447AA]">
+                      {selectedApp.totalPayableAmount !== undefined
+                        ? `₹${selectedApp.totalPayableAmount}`
+                        : '—'}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-gray-400">Subscription Period:</span>
+                    <p className="font-bold text-gray-900">
+                      {selectedApp.subscriptionPeriod || '—'}
+                    </p>
+                  </div>
+                  {selectedApp.paymentReference && (
+                    <div className="col-span-2 sm:col-span-3">
+                      <span className="text-gray-400">Transaction / UTR Reference:</span>
+                      <p className="font-mono font-bold text-gray-900">
+                        {selectedApp.paymentReference}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
