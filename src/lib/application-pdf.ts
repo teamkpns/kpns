@@ -3,6 +3,11 @@ import { MEMBERSHIP_DECLARATION, MEMBERSHIP_TERMS } from '@/lib/membership-terms
 import { calculateMembershipFeeBreakdown, formatDate, maskAadhaar } from '@/lib/utils';
 import { DEFAULT_CLUB_SETTINGS } from '@/lib/constants';
 
+export interface ApplicationPdfOptions {
+  audience?: 'APPLICANT' | 'ADMIN';
+  memberPhotoUrl?: string;
+}
+
 function escapeHtml(value?: string | number | null): string {
   if (value === undefined || value === null || value === '') return '—';
   return String(value)
@@ -16,8 +21,13 @@ function escapeHtml(value?: string | number | null): string {
 function buildApplicationHtml(
   app: Application,
   clubSettings?: Partial<ClubSettings>,
-  origin: string = ''
+  origin: string = '',
+  options: ApplicationPdfOptions = {}
 ): string {
+  const audience = options.audience || 'APPLICANT';
+  const isApproved = (app.status || '').toUpperCase() === 'APPROVED';
+  const isRejected = (app.status || '').toUpperCase() === 'REJECTED';
+
   const clubEnglish = clubSettings?.clubNameEnglish || DEFAULT_CLUB_SETTINGS.clubNameEnglish;
   const clubBengali = clubSettings?.clubNameBengali || DEFAULT_CLUB_SETTINGS.clubNameBengali;
   const clubAddress = clubSettings?.address || DEFAULT_CLUB_SETTINGS.address;
@@ -40,12 +50,11 @@ function buildApplicationHtml(
         ? 'Offline Payment (Cash / Office)'
         : 'Pending Verification';
 
-  const statusColor =
-    app.status === 'APPROVED'
-      ? '#16A34A'
-      : app.status === 'REJECTED'
-        ? '#DC2626'
-        : '#D97706';
+  const statusClass = isApproved
+    ? 'status-approved'
+    : isRejected
+      ? 'status-rejected'
+      : 'status-pending';
 
   const termsRows = MEMBERSHIP_TERMS.map(
     (term) => `
@@ -60,34 +69,91 @@ function buildApplicationHtml(
     `
   ).join('');
 
-  const approvalBlock =
-    app.status === 'APPROVED'
-      ? `
-        <div class="section">
-          <div class="section-title">5. Official Membership Approval Details</div>
-          <table class="grid-table">
-            <tr>
-              <th>Member ID</th><td>${escapeHtml(app.memberId)}</td>
-              <th>Form No.</th><td>${escapeHtml(app.fromNo)}</td>
-            </tr>
-            <tr>
-              <th>Admission Date</th><td>${escapeHtml(formatDate(app.admissionDate))}</td>
-              <th>User ID</th><td>${escapeHtml(app.userId)}</td>
-            </tr>
-          </table>
+  // Point 3: After APPROVED by admin, under 1. PERSONAL INFORMATION, applicant photo position must exist
+  const applicantPhotoBox = isApproved
+    ? `
+      <div class="photo-box">
+        ${
+          options.memberPhotoUrl
+            ? `<img src="${escapeHtml(options.memberPhotoUrl)}" alt="Applicant Photo" class="photo-img" />`
+            : `<div class="photo-placeholder">
+                <div class="photo-icon">PHOTO</div>
+                <div class="photo-hint">Affix Passport Size Photo Here</div>
+              </div>`
+        }
+        <div class="photo-caption">Applicant Photo</div>
+      </div>
+    `
+    : '';
+
+  // Point 4: After APPROVED by admin, under 4. MEMBERSHIP TERMS & CONDITIONS, applicant signature position
+  const applicantSignatureBlock = isApproved
+    ? `
+      <div class="applicant-sign-row">
+        <div class="sign-meta">
+          <div><span class="sign-meta-label">Date:</span> ______________________</div>
+          <div style="margin-top:6px;"><span class="sign-meta-label">Place:</span> ______________________</div>
         </div>
-      `
-      : `
-        <div class="section office-box">
-          <div class="section-title">5. For Executive Committee / Office Use Only</div>
-          <div class="office-grid">
-            <div><span class="label">Application Received On:</span> ${escapeHtml(formatDate(app.appliedDate))}</div>
-            <div><span class="label">Payment Verified By:</span> ___________________________</div>
-            <div><span class="label">Assigned Member ID:</span> ___________________________</div>
-            <div><span class="label">Secretary / President Signature:</span> _________________</div>
+        <div class="sign-box">
+          <div class="sign-space"></div>
+          <div class="sign-line">
+            <div class="sign-title">Applicant Signature / আবেদনকারীর স্বাক্ষর</div>
+            <div class="sign-name">${escapeHtml(app.name)}</div>
           </div>
         </div>
-      `;
+      </div>
+    `
+    : '';
+
+  // Points 1, 2, 5:
+  // - Do NOT show "5. FOR EXECUTIVE COMMITTEE / OFFICE USE ONLY" for Applicant
+  // - Show for Admin; when APPROVED, fill Assigned Member ID and From No., and show Payment Verified By & Secretary/President signature & stamp positions
+  const officeUseSection =
+    audience === 'ADMIN'
+      ? `
+        <div class="section office-box">
+          <div class="section-title">5. For Executive Committee / Office Use Only</div>
+          <table class="grid-table office-meta-table">
+            <tr>
+              <th>From No.</th>
+              <td>${isApproved ? `<strong>${escapeHtml(app.fromNo)}</strong>` : '___________________________'}</td>
+              <th>Assigned Member ID</th>
+              <td>${
+                isApproved
+                  ? `<strong class="member-id-val">${escapeHtml(app.memberId)}</strong>`
+                  : '___________________________'
+              }</td>
+            </tr>
+            <tr>
+              <th>Application Received On</th>
+              <td>${escapeHtml(formatDate(app.appliedDate))}</td>
+              <th>Admission Date</th>
+              <td>${isApproved ? escapeHtml(formatDate(app.admissionDate)) : '___________________________'}</td>
+            </tr>
+          </table>
+
+          <div class="stamp-grid">
+            <div class="stamp-card">
+              <div class="stamp-header">
+                <span class="label">Payment Verified By:</span>
+                <span class="fill-line"></span>
+              </div>
+              <div class="stamp-space">Signature &amp; Official Stamp</div>
+              <div class="stamp-footer">Signature &amp; Stamp (Payment Verifier / Treasurer)</div>
+            </div>
+
+            <div class="stamp-card">
+              <div class="stamp-header">
+                <span class="label">Secretary / President:</span>
+                <span class="fill-line"></span>
+              </div>
+              <div class="stamp-space">Signature &amp; Official Stamp</div>
+              <div class="stamp-footer">Signature &amp; Stamp (Secretary / President)</div>
+            </div>
+          </div>
+        </div>
+      `
+      : '';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -113,8 +179,26 @@ function buildApplicationHtml(
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
+    /* Point 7: Club logo watermark repeated on every printed page */
+    .watermark {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .watermark img {
+      width: 340px;
+      height: 340px;
+      object-fit: contain;
+      opacity: 0.08;
+    }
     .doc-wrap {
       width: 100%;
+      position: relative;
+      z-index: 1;
     }
     .header {
       display: flex;
@@ -193,12 +277,27 @@ function buildApplicationHtml(
     }
     .status-pill {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 10px;
       border-radius: 999px;
       font-size: 10px;
       font-weight: 800;
-      color: #FFFFFF;
-      background: ${statusColor};
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .status-approved {
+      color: #15803D;
+      background-color: #DCFCE7;
+      border: 1.5px solid #16A34A;
+    }
+    .status-rejected {
+      color: #B91C1C;
+      background-color: #FEE2E2;
+      border: 1.5px solid #DC2626;
+    }
+    .status-pending {
+      color: #B45309;
+      background-color: #FEF3C7;
+      border: 1.5px solid #D97706;
     }
     .section {
       margin-bottom: 12px;
@@ -217,6 +316,67 @@ function buildApplicationHtml(
       padding: 5px 10px;
       border-left: 3.5px solid #3447AA;
       margin-bottom: 6px;
+    }
+    .personal-layout {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .personal-table-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    .photo-box {
+      width: 108px;
+      flex-shrink: 0;
+      border: 1.5px solid #9CA3AF;
+      border-radius: 6px;
+      background: #FAFAFA;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .photo-img {
+      width: 94px;
+      height: 110px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid #E5E7EB;
+    }
+    .photo-placeholder {
+      width: 94px;
+      height: 108px;
+      border: 1px dashed #9CA3AF;
+      border-radius: 4px;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      color: #6B7280;
+    }
+    .photo-icon {
+      font-size: 10px;
+      font-weight: 800;
+      color: #3447AA;
+      letter-spacing: 0.6px;
+      margin-bottom: 4px;
+    }
+    .photo-hint {
+      font-size: 8.5px;
+      line-height: 1.3;
+      color: #6B7280;
+    }
+    .photo-caption {
+      margin-top: 4px;
+      font-size: 8.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #374151;
     }
     table.grid-table {
       width: 100%;
@@ -312,22 +472,110 @@ function buildApplicationHtml(
       font-size: 9.5px;
       color: #1F2937;
     }
+    .applicant-sign-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-top: 12px;
+      padding: 8px 10px 4px;
+      border: 1px solid #E5E7EB;
+      border-radius: 6px;
+      background: #FAFAFA;
+      break-inside: avoid;
+    }
+    .sign-meta {
+      font-size: 10px;
+      color: #374151;
+      padding-bottom: 6px;
+    }
+    .sign-meta-label {
+      font-weight: 700;
+    }
+    .sign-box {
+      width: 240px;
+      text-align: center;
+    }
+    .sign-space {
+      height: 36px;
+    }
+    .sign-line {
+      border-top: 1.5px solid #374151;
+      padding-top: 4px;
+    }
+    .sign-title {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #111827;
+    }
+    .sign-name {
+      font-size: 9px;
+      color: #4B5563;
+    }
     .office-box {
       border: 1px dashed #9CA3AF;
       border-radius: 8px;
       padding: 8px 10px;
       background: #FAFAFA;
     }
-    .office-grid {
+    .office-meta-table {
+      margin-bottom: 10px;
+    }
+    .member-id-val {
+      font-family: Consolas, 'Courier New', monospace;
+      color: #3447AA;
+      font-size: 11.5px;
+    }
+    .stamp-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px 16px;
-      font-size: 10px;
-      padding-top: 4px;
+      gap: 12px;
     }
-    .office-grid .label {
+    .stamp-card {
+      border: 1px solid #D1D5DB;
+      border-radius: 6px;
+      background: #FFFFFF;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .stamp-header {
+      font-size: 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .stamp-header .label {
+      font-weight: 800;
+      color: #374151;
+      white-space: nowrap;
+    }
+    .stamp-header .fill-line {
+      flex: 1;
+      border-bottom: 1px solid #6B7280;
+      min-height: 12px;
+    }
+    .stamp-space {
+      height: 52px;
+      margin: 8px 0 6px;
+      border: 1px dashed #D1D5DB;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5px;
+      color: #9CA3AF;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stamp-footer {
+      border-top: 1px solid #9CA3AF;
+      padding-top: 4px;
+      text-align: center;
+      font-size: 9px;
       font-weight: 700;
-      color: #4B5563;
+      color: #374151;
     }
     .footer-note {
       margin-top: 10px;
@@ -340,6 +588,10 @@ function buildApplicationHtml(
   </style>
 </head>
 <body>
+  <div class="watermark" aria-hidden="true">
+    <img src="${escapeHtml(logoSrc)}" alt="" />
+  </div>
+
   <div class="doc-wrap">
     <div class="header">
       <img src="${escapeHtml(logoSrc)}" alt="KPNS Logo" class="logo" />
@@ -364,30 +616,35 @@ function buildApplicationHtml(
       </div>
       <div class="meta-item">
         <span class="label">Application Status</span>
-        <span class="status-pill">${escapeHtml(app.status)}</span>
+        <span class="status-pill ${statusClass}">${escapeHtml(app.status)}</span>
       </div>
     </div>
 
     <div class="section">
       <div class="section-title">1. Personal Information</div>
-      <table class="grid-table">
-        <tr>
-          <th>Applicant Name</th><td>${escapeHtml(app.name)}</td>
-          <th>Father's Name</th><td>${escapeHtml(app.fatherName)}</td>
-        </tr>
-        <tr>
-          <th>WhatsApp No.</th><td>${escapeHtml(app.whatsapp)}</td>
-          <th>Alt. Mobile</th><td>${escapeHtml(app.altMobile)}</td>
-        </tr>
-        <tr>
-          <th>Email ID</th><td>${escapeHtml(app.email)}</td>
-          <th>Date of Birth</th><td>${escapeHtml(formatDate(app.dob))}</td>
-        </tr>
-        <tr>
-          <th>Blood Group</th><td>${escapeHtml(app.bloodGroup)}</td>
-          <th>Aadhaar Number</th><td>${escapeHtml(maskAadhaar(app.aadhaar))}</td>
-        </tr>
-      </table>
+      <div class="personal-layout">
+        <div class="personal-table-wrap">
+          <table class="grid-table">
+            <tr>
+              <th>Applicant Name</th><td>${escapeHtml(app.name)}</td>
+              <th>Father's Name</th><td>${escapeHtml(app.fatherName)}</td>
+            </tr>
+            <tr>
+              <th>WhatsApp No.</th><td>${escapeHtml(app.whatsapp)}</td>
+              <th>Alt. Mobile</th><td>${escapeHtml(app.altMobile)}</td>
+            </tr>
+            <tr>
+              <th>Email ID</th><td>${escapeHtml(app.email)}</td>
+              <th>Date of Birth</th><td>${escapeHtml(formatDate(app.dob))}</td>
+            </tr>
+            <tr>
+              <th>Blood Group</th><td>${escapeHtml(app.bloodGroup)}</td>
+              <th>Aadhaar Number</th><td>${escapeHtml(maskAadhaar(app.aadhaar))}</td>
+            </tr>
+          </table>
+        </div>
+        ${applicantPhotoBox}
+      </div>
     </div>
 
     <div class="section">
@@ -451,9 +708,10 @@ function buildApplicationHtml(
           <div style="margin-top:3px;">${escapeHtml(MEMBERSHIP_DECLARATION.bengali)}</div>
         </div>
       </div>
+      ${applicantSignatureBlock}
     </div>
 
-    ${approvalBlock}
+    ${officeUseSection}
 
     <div class="footer-note">
       Digitally generated from KPNS Digital Portal &bull; Application Reference: ${escapeHtml(app.id)} &bull; Generated on ${escapeHtml(formatDate(new Date().toISOString()))}
@@ -465,7 +723,8 @@ function buildApplicationHtml(
 
 export function downloadApplicationPdf(
   app: Application,
-  clubSettings?: Partial<ClubSettings>
+  clubSettings?: Partial<ClubSettings>,
+  options: ApplicationPdfOptions = {}
 ): void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
@@ -486,7 +745,7 @@ export function downloadApplicationPdf(
   iframe.style.visibility = 'hidden';
   document.body.appendChild(iframe);
 
-  const html = buildApplicationHtml(app, clubSettings, window.location.origin);
+  const html = buildApplicationHtml(app, clubSettings, window.location.origin, options);
   const iframeDoc = iframe.contentWindow?.document || iframe.contentDocument;
   if (!iframeDoc || !iframe.contentWindow) return;
 
@@ -509,12 +768,19 @@ export function downloadApplicationPdf(
     }, 1000);
   };
 
-  // Wait for logo image to finish loading (with 1500ms safeguard)
-  const logoImg = iframeDoc.querySelector('img');
-  if (logoImg && !logoImg.complete) {
-    logoImg.addEventListener('load', triggerPrint, { once: true });
-    logoImg.addEventListener('error', triggerPrint, { once: true });
-    setTimeout(triggerPrint, 1500);
+  // Wait for all images (header logo, watermark logo, optional photo) to finish loading
+  const images = Array.from(iframeDoc.querySelectorAll('img')).filter((img) => !img.complete);
+  if (images.length > 0) {
+    let remaining = images.length;
+    const onDone = () => {
+      remaining -= 1;
+      if (remaining <= 0) triggerPrint();
+    };
+    images.forEach((img) => {
+      img.addEventListener('load', onDone, { once: true });
+      img.addEventListener('error', onDone, { once: true });
+    });
+    setTimeout(triggerPrint, 2000);
   } else {
     setTimeout(triggerPrint, 150);
   }

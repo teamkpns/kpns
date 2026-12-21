@@ -1,5 +1,5 @@
-import { Member } from '@/types';
-import { MEMBERSHIP_FEES } from '@/lib/constants';
+import { Member, UserRole } from '@/types';
+import { MEMBERSHIP_FEES, MEMBER_DUES_ALLOWED_COMMITTEE_ROLES } from '@/lib/constants';
 
 const MONTH_NAMES = [
   'January',
@@ -207,4 +207,44 @@ export function generateSuggestedMemberId(fromNo: string, name: string): {
   const userId = `${cleanName.slice(0, 5)}${cleanFromNo}`;
 
   return { memberId, userId };
+}
+
+/**
+ * Resolves the live committeeRole for the current user from the members list
+ */
+export function getEffectiveCommitteeRole(
+  currentUser: Member | null | undefined,
+  members: Member[] = []
+): string | undefined {
+  if (!currentUser) return undefined;
+  const liveMember = members.find(
+    (m) =>
+      (currentUser.memberId && m.memberId?.toLowerCase() === currentUser.memberId.toLowerCase()) ||
+      (currentUser.id && m.id === currentUser.id) ||
+      (currentUser.userId && m.userId?.toLowerCase() === currentUser.userId.toLowerCase())
+  );
+  return (liveMember?.committeeRole ?? currentUser.committeeRole)?.trim() || undefined;
+}
+
+/**
+ * Checks whether the current user can view the All Member Dues (Event / Subscription) page.
+ * Allowed: Admin / Superadmin, plus Managing Committee members
+ * (President & General Secretary, Secretaries & Portfolio In-Charge, Executive Committee Members).
+ */
+export function hasMemberDuesAccess(
+  currentUser: Member | null | undefined,
+  currentRole: UserRole | string | null | undefined,
+  members: Member[] = []
+): boolean {
+  if (!currentUser) return false;
+  if (currentRole === 'ADMIN' || currentRole === 'SUPERADMIN') return true;
+  if (currentUser.role === 'ADMIN' || currentUser.role === 'SUPERADMIN') return true;
+
+  const effectiveRole = getEffectiveCommitteeRole(currentUser, members);
+  if (!effectiveRole) return false;
+
+  const normalized = effectiveRole.toLowerCase();
+  return MEMBER_DUES_ALLOWED_COMMITTEE_ROLES.some(
+    (allowed) => allowed.toLowerCase() === normalized
+  );
 }

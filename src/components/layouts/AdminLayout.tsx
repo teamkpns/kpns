@@ -18,6 +18,7 @@ import {
   LockOutlined,
   MessageOutlined,
   FileImageOutlined,
+  WalletOutlined,
 } from '@ant-design/icons';
 import { Header } from '@/components/common/Header';
 import { MobileBottomNav } from '@/components/common/MobileBottomNav';
@@ -57,6 +58,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
       badge: pendingAppsCount,
     },
     { label: 'Members', href: '/admin/members', icon: <TeamOutlined /> },
+    { label: 'Member Dues', href: '/admin/dues', icon: <WalletOutlined /> },
     {
       label: 'Messages',
       href: '/admin/messages',

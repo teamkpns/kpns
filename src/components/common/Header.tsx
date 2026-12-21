@@ -22,11 +22,13 @@ import {
   FileImageOutlined,
   WalletOutlined,
   HeartFilled,
+  AuditOutlined,
 } from '@ant-design/icons';
 import { KPNSLogo } from './KPNSLogo';
 import { DonationModal } from './DonationModal';
 import { usePortal } from '@/context/portal-context';
 import { KPNS_COLORS } from '@/lib/constants';
+import { hasMemberDuesAccess } from '@/lib/utils';
 
 export const Header: React.FC = () => {
   const pathname = usePathname();
@@ -34,6 +36,7 @@ export const Header: React.FC = () => {
   const {
     currentUser,
     currentRole,
+    members,
     notifications,
     logout,
     switchDemoUser,
@@ -45,7 +48,8 @@ export const Header: React.FC = () => {
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const isAuth = mounted && !!currentUser;
-  const isAdmin = mounted && currentRole === 'ADMIN';
+  const isAdmin = mounted && (currentRole === 'ADMIN' || currentRole === 'SUPERADMIN');
+  const canViewMemberDues = mounted && hasMemberDuesAccess(currentUser, currentRole, members);
 
   const userMenuItems: MenuProps['items'] = [
     {
@@ -80,6 +84,11 @@ export const Header: React.FC = () => {
             label: <Link href="/admin/members">Members Directory</Link>,
           },
           {
+            key: 'admin-dues',
+            icon: <WalletOutlined />,
+            label: <Link href="/admin/dues">Member Dues</Link>,
+          },
+          {
             key: 'admin-messages',
             icon: <MessageOutlined />,
             label: <Link href="/admin/messages">Inquiries &amp; Messages</Link>,
@@ -112,6 +121,15 @@ export const Header: React.FC = () => {
             icon: <WalletOutlined />,
             label: <Link href="/member/transactions">My Transactions</Link>,
           },
+          ...(canViewMemberDues
+            ? [
+                {
+                  key: 'committee-dues',
+                  icon: <AuditOutlined />,
+                  label: <Link href="/admin/dues">All Member Dues</Link>,
+                },
+              ]
+            : []),
           {
             key: 'member-password',
             icon: <KeyOutlined />,
@@ -405,6 +423,16 @@ export const Header: React.FC = () => {
                 <WalletOutlined className="text-base text-[#3447AA]" />
                 <span>My Transactions &amp; Dues</span>
               </Link>
+              {canViewMemberDues && (
+                <Link
+                  href="/admin/dues"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-sm border border-amber-200/80"
+                >
+                  <AuditOutlined className="text-base text-amber-700" />
+                  <span>All Member Dues</span>
+                </Link>
+              )}
               <Link
                 href="/member/password"
                 onClick={() => setMobileDrawerOpen(false)}
@@ -452,6 +480,14 @@ export const Header: React.FC = () => {
               >
                 <TeamOutlined className="text-base text-[#3447AA]" />
                 <span>Members Directory</span>
+              </Link>
+              <Link
+                href="/admin/dues"
+                onClick={() => setMobileDrawerOpen(false)}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+              >
+                <WalletOutlined className="text-base text-[#3447AA]" />
+                <span>Member Dues</span>
               </Link>
               <Link
                 href="/admin/messages"

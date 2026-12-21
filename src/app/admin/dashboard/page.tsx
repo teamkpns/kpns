@@ -15,6 +15,7 @@ import {
   GiftOutlined,
   HistoryOutlined,
   MessageOutlined,
+  WalletOutlined,
 } from '@ant-design/icons';
 import { AdminLayout } from '@/components/layouts/AdminLayout';
 import { StatusTag } from '@/components/common/StatusTag';
@@ -48,7 +49,15 @@ export default function AdminDashboardPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href="/admin/dues">
+              <Button
+                icon={<WalletOutlined />}
+                className="rounded-xl font-semibold text-xs h-9 border-emerald-600 text-emerald-700 hover:text-emerald-800"
+              >
+                Member Dues
+              </Button>
+            </Link>
             <Link href="/admin/messages">
               <Button
                 icon={<MessageOutlined />}
@@ -254,27 +263,56 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          {/* Birthday Widget */}
-          <div className="lg:col-span-4 bg-gradient-to-br from-[#FBEAEB] to-pink-50 rounded-3xl p-6 border border-pink-200/80 shadow-xs flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-2xl bg-white text-pink-600 flex items-center justify-center text-xl shadow-xs">
-                <GiftOutlined />
+          {/* Right Widgets: Member Dues + Birthday Card */}
+          <div className="lg:col-span-4 space-y-6">
+            {/* All Member Dues Card */}
+            <div className="bg-gradient-to-br from-blue-50 via-indigo-50/70 to-white rounded-3xl p-6 border border-blue-200/80 shadow-xs flex flex-col justify-between space-y-4">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-2xl bg-white text-[#3447AA] flex items-center justify-center text-xl shadow-xs">
+                  <WalletOutlined />
+                </div>
+                <h3 className="text-base font-black text-gray-900">
+                  All Member Dues
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Monitor Event contributions &amp; Subscription dues for all KPNS members (visible to Admin &amp; Managing Committee).
+                </p>
               </div>
-              <h3 className="text-base font-black text-gray-900">Member Birthdays</h3>
-              <p className="text-xs text-gray-600 leading-relaxed">
-                Check upcoming member birthdays to send fraternal congratulations.
-              </p>
+
+              <Link href="/admin/dues" className="block">
+                <Button
+                  type="primary"
+                  block
+                  icon={<WalletOutlined />}
+                  className="bg-[#3447AA] font-bold text-xs h-10 rounded-xl"
+                >
+                  Open All Member Dues
+                </Button>
+              </Link>
             </div>
 
-            <Link href="/admin/birthdays" className="block">
-              <Button
-                type="primary"
-                block
-                className="bg-[#3447AA] font-bold text-xs h-10 rounded-xl"
-              >
-                Open Birthday Dashboard
-              </Button>
-            </Link>
+            {/* Birthday Widget */}
+            <div className="bg-gradient-to-br from-[#FBEAEB] to-pink-50 rounded-3xl p-6 border border-pink-200/80 shadow-xs flex flex-col justify-between space-y-4">
+              <div className="space-y-2">
+                <div className="w-10 h-10 rounded-2xl bg-white text-pink-600 flex items-center justify-center text-xl shadow-xs">
+                  <GiftOutlined />
+                </div>
+                <h3 className="text-base font-black text-gray-900">Member Birthdays</h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Check upcoming member birthdays to send fraternal congratulations.
+                </p>
+              </div>
+
+              <Link href="/admin/birthdays" className="block">
+                <Button
+                  type="primary"
+                  block
+                  className="bg-[#3447AA] font-bold text-xs h-10 rounded-xl"
+                >
+                  Open Birthday Dashboard
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>

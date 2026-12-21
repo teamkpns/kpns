@@ -12,19 +12,22 @@ import {
   LoadingOutlined,
   SwapOutlined,
   WalletOutlined,
+  AuditOutlined,
 } from '@ant-design/icons';
 import { Button, Avatar, Spin } from 'antd';
 import { Header } from '@/components/common/Header';
 import { MobileBottomNav } from '@/components/common/MobileBottomNav';
 import { usePortal } from '@/context/portal-context';
 import { KPNS_COLORS } from '@/lib/constants';
+import { hasMemberDuesAccess } from '@/lib/utils';
 
 export const MemberLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   const router = useRouter();
-  const { currentUser, currentRole, isLoading, notifications, logout, switchDemoUser } = usePortal();
+  const { currentUser, currentRole, members, isLoading, notifications, logout, switchDemoUser } = usePortal();
   const unread = notifications.filter((n) => !n.read).length;
-  const isAdmin = currentRole === 'ADMIN';
+  const isAdmin = currentRole === 'ADMIN' || currentRole === 'SUPERADMIN';
+  const canViewMemberDues = hasMemberDuesAccess(currentUser, currentRole, members);
 
   // Protect member routes: Only authenticated users can view
   useEffect(() => {
@@ -33,10 +36,26 @@ export const MemberLayout: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [currentUser, isLoading, router, pathname]);
 
-  const navItems = [
+  const navItems: Array<{
+    label: string;
+    href: string;
+    icon: React.ReactNode;
+    badge?: number;
+    badgeText?: string;
+  }> = [
     { label: 'Dashboard', href: '/member/dashboard', icon: <DashboardOutlined /> },
     { label: 'My Profile', href: '/member/profile', icon: <UserOutlined /> },
     { label: 'Transactions', href: '/member/transactions', icon: <WalletOutlined /> },
+    ...(canViewMemberDues
+      ? [
+          {
+            label: 'All Member Dues',
+            href: '/admin/dues',
+            icon: <AuditOutlined />,
+            badgeText: 'Committee',
+          },
+        ]
+      : []),
     { label: 'Change Password', href: '/member/password', icon: <KeyOutlined /> },
     { label: 'Notifications', href: '/member/notifications', icon: <BellOutlined />, badge: unread },
   ];
@@ -112,6 +131,14 @@ export const MemberLayout: React.FC<{ children: React.ReactNode }> = ({ children
                           }`}
                         >
                           {item.badge}
+                        </span>
+                      ) : item.badgeText ? (
+                        <span
+                          className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                            isActive ? 'bg-white text-[#3447AA]' : 'bg-amber-100 text-amber-800'
+                          }`}
+                        >
+                          {item.badgeText}
                         </span>
                       ) : null}
                     </Link>

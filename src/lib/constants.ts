@@ -157,6 +157,21 @@ export const COMMITTEE_ROLES = [
   'Executive Committee Member',
 ];
 
+// Managing Committee roles permitted to view the All Member Dues dashboard
+// Covers: President & General Secretary, Secretaries & Portfolio In-Charge, and Executive Committee Members
+export const MEMBER_DUES_ALLOWED_COMMITTEE_ROLES = [
+  'President',
+  'General Secretary',
+  'Vice President',
+  'Assistant Secretary',
+  'Treasurer',
+  'Sports Secretary',
+  'Cultural Secretary',
+  'Cultural & Literary Secretary',
+  'Information Technology Secretary',
+  'Executive Committee Member',
+];
+
 // Role display order for Team KPNS page (lower index = higher hierarchy)
 export const COMMITTEE_ROLE_ORDER: Record<string, number> = {
   'President': 0,

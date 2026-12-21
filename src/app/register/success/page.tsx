@@ -160,7 +160,7 @@ function SuccessContent() {
   };
 
   const handleDownloadPdf = () => {
-    downloadApplicationPdf(resolvedApp, clubSettings);
+    downloadApplicationPdf(resolvedApp, clubSettings, { audience: 'APPLICANT' });
     message.success('Preparing your Membership Application PDF...');
   };
 

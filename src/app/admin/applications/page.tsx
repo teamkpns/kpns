@@ -42,7 +42,7 @@ const { Option } = Select;
 
 export default function AdminApplicationsPage() {
   const { message } = App.useApp();
-  const { applications, approveApplication, rejectApplication, clubSettings } = usePortal();
+  const { applications, members, approveApplication, rejectApplication, clubSettings } = usePortal();
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
@@ -66,16 +66,41 @@ export default function AdminApplicationsPage() {
     return matchesStatus && matchesSearch;
   });
 
+  const handleDownloadAdminPdf = (app: Application) => {
+    const matchedMember = members.find(
+      (m) =>
+        (app.memberId && m.memberId === app.memberId) ||
+        (app.whatsapp && m.whatsapp === app.whatsapp) ||
+        (app.email && m.email && m.email.toLowerCase() === app.email.toLowerCase())
+    );
+
+    const enrichedApp: Application =
+      app.status === 'APPROVED' && matchedMember
+        ? {
+            ...app,
+            memberId: app.memberId || matchedMember.memberId,
+            fromNo: app.fromNo || matchedMember.fromNo,
+            admissionDate: app.admissionDate || matchedMember.admissionDate,
+            userId: app.userId || matchedMember.userId || matchedMember.memberId,
+          }
+        : app;
+
+    downloadApplicationPdf(enrichedApp, clubSettings, {
+      audience: 'ADMIN',
+      memberPhotoUrl: matchedMember?.avatarUrl,
+    });
+  };
+
   const handleOpenApprove = (app: Application) => {
     setSelectedApp(app);
     const fromNoSuggestion = String(75 + applications.indexOf(app) + 1);
-    const { memberId, userId } = generateSuggestedMemberId(fromNoSuggestion, app.name);
+    const { memberId } = generateSuggestedMemberId(fromNoSuggestion, app.name);
 
     approvalForm.setFieldsValue({
       fromNo: fromNoSuggestion,
       memberId: memberId,
       admissionDate: dayjs(),
-      userId: userId,
+      userId: memberId,
       initialPassword: 'kpns@' + new Date().getFullYear(),
       status: 'ACTIVE',
     });
@@ -99,7 +124,7 @@ export default function AdminApplicationsPage() {
         fromNo: values.fromNo,
         memberId: values.memberId,
         admissionDate: values.admissionDate.format('YYYY-MM-DD'),
-        userId: values.userId,
+        userId: values.memberId,
         initialPassword: values.initialPassword,
         status: values.status,
       });
@@ -230,7 +255,7 @@ export default function AdminApplicationsPage() {
                     </Button>
                     <Button
                       icon={<DownloadOutlined />}
-                      onClick={() => downloadApplicationPdf(app, clubSettings)}
+                      onClick={() => handleDownloadAdminPdf(app)}
                       className="rounded-xl font-bold text-xs h-9 shrink-0"
                       title="Download PDF"
                     >
@@ -295,7 +320,7 @@ export default function AdminApplicationsPage() {
                         <Button
                           size="small"
                           icon={<DownloadOutlined />}
-                          onClick={() => downloadApplicationPdf(app, clubSettings)}
+                          onClick={() => handleDownloadAdminPdf(app)}
                           className="rounded-lg text-xs"
                           title="Download Application PDF"
                         >
@@ -350,7 +375,7 @@ export default function AdminApplicationsPage() {
               <Button
                 key="pdf"
                 icon={<DownloadOutlined />}
-                onClick={() => downloadApplicationPdf(selectedApp, clubSettings)}
+                onClick={() => handleDownloadAdminPdf(selectedApp)}
               >
                 Download PDF
               </Button>
@@ -557,7 +582,16 @@ export default function AdminApplicationsPage() {
                 Applicant: <strong>{selectedApp.name}</strong> ({selectedApp.whatsapp})
               </div>
 
-              <Form form={approvalForm} layout="vertical" className="space-y-3 text-xs">
+              <Form
+                form={approvalForm}
+                layout="vertical"
+                className="space-y-3 text-xs"
+                onValuesChange={(changedValues) => {
+                  if (changedValues.memberId !== undefined) {
+                    approvalForm.setFieldValue('userId', changedValues.memberId);
+                  }
+                }}
+              >
                 <div className="grid grid-cols-2 gap-3">
                   <Form.Item
                     label={<span className="text-xs font-bold text-gray-700">From No. *</span>}
@@ -592,11 +626,17 @@ export default function AdminApplicationsPage() {
                   </Form.Item>
 
                   <Form.Item
-                    label={<span className="text-xs font-bold text-gray-700">User ID *</span>}
+                    label={<span className="text-xs font-bold text-gray-700">User ID (Member ID) *</span>}
                     name="userId"
                     rules={[{ required: true, message: 'Please enter User ID' }]}
+                    extra={<span className="text-[11px] text-gray-400">Same as Member ID</span>}
                   >
-                    <Input placeholder="e.g. DEBASISH76" size="large" className="rounded-xl" />
+                    <Input
+                      placeholder="e.g. KPNS76DJ26"
+                      size="large"
+                      readOnly
+                      className="rounded-xl bg-gray-50 font-mono text-gray-700"
+                    />
                   </Form.Item>
                 </div>
 

@@ -21,11 +21,12 @@ import { MemberLayout } from '@/components/layouts/MemberLayout';
 import { ProfileCompletionCard } from '@/components/common/ProfileCompletionCard';
 import { StatusTag } from '@/components/common/StatusTag';
 import { usePortal } from '@/context/portal-context';
-import { formatDate } from '@/lib/utils';
 import { KPNS_COLORS } from '@/lib/constants';
+import { formatDate, hasMemberDuesAccess } from '@/lib/utils';
 
 export default function MemberDashboardPage() {
-  const { currentUser, members, clubSettings } = usePortal();
+  const { currentUser, currentRole, members, clubSettings } = usePortal();
+  const canViewMemberDues = hasMemberDuesAccess(currentUser, currentRole, members);
 
   // Greeting based on time
   const getGreeting = () => {
@@ -134,7 +135,16 @@ export default function MemberDashboardPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+              <div className="flex flex-wrap items-center gap-2 shrink-0 self-start sm:self-center">
+                {canViewMemberDues && (
+                  <Link
+                    href="/admin/dues"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3447AA] hover:bg-[#283887] text-white text-xs font-bold shadow-xs transition"
+                  >
+                    <WalletOutlined />
+                    <span>All Member Dues</span>
+                  </Link>
+                )}
                 <Link
                   href="/team"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-amber-50 text-[#3447AA] border border-amber-200 text-xs font-bold shadow-2xs transition"

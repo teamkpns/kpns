@@ -21,19 +21,22 @@ import {
   MessageOutlined,
   FileImageOutlined,
   WalletOutlined,
+  AuditOutlined,
 } from '@ant-design/icons';
 import { usePortal } from '@/context/portal-context';
 import { KPNSLogo } from './KPNSLogo';
+import { hasMemberDuesAccess } from '@/lib/utils';
 
 export const MobileBottomNav: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { currentUser, currentRole, notifications, logout } = usePortal();
+  const { currentUser, currentRole, members, notifications, logout } = usePortal();
   const [moreDrawerOpen, setMoreDrawerOpen] = useState(false);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
   const isAuth = !!currentUser;
   const isAdmin = currentRole === 'ADMIN' || currentRole === 'SUPERADMIN';
+  const canViewMemberDues = hasMemberDuesAccess(currentUser, currentRole, members);
 
   // Navigation targets based on role
   const homeHref = isAuth
@@ -218,6 +221,16 @@ export const MobileBottomNav: React.FC = () => {
                   <WalletOutlined className="text-2xl text-[#3447AA] mb-1" />
                   <span className="text-xs font-semibold text-gray-800">Transactions</span>
                 </Link>
+                {canViewMemberDues && (
+                  <Link
+                    href="/admin/dues"
+                    onClick={() => setMoreDrawerOpen(false)}
+                    className="flex flex-col items-center p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition"
+                  >
+                    <AuditOutlined className="text-2xl text-amber-700 mb-1" />
+                    <span className="text-xs font-bold text-amber-900">Member Dues</span>
+                  </Link>
+                )}
                 <Link
                   href="/member/password"
                   onClick={() => setMoreDrawerOpen(false)}
@@ -305,6 +318,14 @@ export const MobileBottomNav: React.FC = () => {
                 >
                   <TeamOutlined className="text-xl text-[#3447AA] mb-1" />
                   <span className="text-[11px] font-semibold text-gray-800">Members</span>
+                </Link>
+                <Link
+                  href="/admin/dues"
+                  onClick={() => setMoreDrawerOpen(false)}
+                  className="flex flex-col items-center p-2.5 rounded-2xl bg-gray-50 hover:bg-[#FBEAEB] transition"
+                >
+                  <WalletOutlined className="text-xl text-[#3447AA] mb-1" />
+                  <span className="text-[11px] font-semibold text-gray-800">Dues</span>
                 </Link>
                 <Link
                   href="/admin/messages"
