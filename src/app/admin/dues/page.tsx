@@ -360,12 +360,12 @@ function MemberDuesContent() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
           <Button
             icon={<ReloadOutlined />}
             onClick={loadDues}
             loading={loading}
-            className="rounded-xl font-semibold text-xs h-9"
+            className="rounded-xl font-semibold text-xs h-10 sm:h-9 w-full sm:w-auto justify-center"
           >
             Refresh
           </Button>
@@ -374,7 +374,7 @@ function MemberDuesContent() {
             icon={<DownloadOutlined />}
             onClick={handleExportCsv}
             disabled={loading || !snapshot}
-            className="bg-[#3447AA] hover:bg-[#283887] rounded-xl font-bold text-xs h-9 shadow-xs"
+            className="bg-[#3447AA] hover:bg-[#283887] rounded-xl font-bold text-xs h-10 sm:h-9 shadow-xs w-full sm:w-auto justify-center"
           >
             Export CSV
           </Button>
@@ -422,25 +422,25 @@ function MemberDuesContent() {
       {!loading && !errorMsg && snapshot && (
         <>
           {/* Single Focused Total Due Card */}
-          <div className="bg-white rounded-3xl p-5 sm:p-6 border border-gray-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
+          <div className="bg-white rounded-3xl p-4 sm:p-6 border border-gray-100 shadow-xs flex items-center justify-between gap-3">
+            <div className="space-y-1 min-w-0">
               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-[#3447AA] text-[10px] font-extrabold uppercase tracking-wider">
                 All (Event &amp; Subscription)
               </span>
-              <p className="text-xs font-bold uppercase tracking-wider text-gray-400 pt-1">
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-gray-400 pt-1">
                 TOTAL DUE
               </p>
-              <p className="text-3xl sm:text-4xl font-black text-red-600">
+              <p className="text-2xl sm:text-4xl font-black text-red-600 leading-tight">
                 ₹{totalDueSummary.totalDue.toLocaleString('en-IN')}
               </p>
-              <p className="text-xs text-gray-500 font-medium">
+              <p className="text-[11px] sm:text-xs text-gray-500 font-medium">
                 Pending across <strong>{totalDueSummary.membersWithDueCount}</strong> of{' '}
                 <strong>{totalDueSummary.totalMembersCount}</strong> members
                 {selectedYear !== 'ALL' ? ` in ${selectedYear}` : ''}
               </p>
             </div>
 
-            <div className="w-14 h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center text-2xl shrink-0 self-start sm:self-center">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center text-xl sm:text-2xl shrink-0">
               <ExclamationCircleOutlined />
             </div>
           </div>
@@ -448,13 +448,13 @@ function MemberDuesContent() {
           {/* Filters & Data Container */}
           <div className="bg-white rounded-3xl p-4 sm:p-6 border border-gray-100 shadow-sm space-y-4">
             {/* Filter Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-50 text-[#3447AA] text-xs font-bold border border-blue-100 self-start">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="inline-flex items-center justify-center sm:justify-start gap-2 px-3.5 py-2 rounded-xl bg-blue-50 text-[#3447AA] text-xs font-bold border border-blue-100 w-full sm:w-auto self-start">
                 <WalletOutlined />
                 <span>All (Event &amp; Subscription)</span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
                 <Input
                   placeholder={
                     activeView === 'members'
@@ -465,29 +465,31 @@ function MemberDuesContent() {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   allowClear
-                  className="w-full sm:w-60 rounded-xl text-xs h-9"
+                  className="w-full sm:w-60 rounded-xl text-xs h-10 sm:h-9"
                 />
 
-                <Select
-                  value={statusFilter}
-                  onChange={setStatusFilter}
-                  className="w-36 text-xs h-9"
-                  options={[
-                    { label: 'All', value: 'ALL' },
-                    { label: 'Due Pending', value: 'DUE' },
-                    { label: 'Cleared', value: 'CLEARED' },
-                  ]}
-                />
+                <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+                  <Select
+                    value={statusFilter}
+                    onChange={setStatusFilter}
+                    className="w-full sm:w-36 text-xs h-10 sm:h-9"
+                    options={[
+                      { label: 'All', value: 'ALL' },
+                      { label: 'Due Pending', value: 'DUE' },
+                      { label: 'Cleared', value: 'CLEARED' },
+                    ]}
+                  />
 
-                <Select
-                  value={selectedYear}
-                  onChange={setSelectedYear}
-                  className="w-28 text-xs h-9"
-                  options={[
-                    { label: 'All Years', value: 'ALL' },
-                    ...snapshot.years.map((y) => ({ label: String(y), value: y })),
-                  ]}
-                />
+                  <Select
+                    value={selectedYear}
+                    onChange={setSelectedYear}
+                    className="w-full sm:w-28 text-xs h-10 sm:h-9"
+                    options={[
+                      { label: 'All Years', value: 'ALL' },
+                      ...snapshot.years.map((y) => ({ label: String(y), value: y })),
+                    ]}
+                  />
+                </div>
               </div>
             </div>
 
@@ -495,20 +497,31 @@ function MemberDuesContent() {
             <Tabs
               activeKey={activeView}
               onChange={(key) => setActiveView(key as 'members' | 'events')}
+              className="dues-responsive-tabs"
               items={[
                 {
                   key: 'members',
                   label: (
-                    <span className="font-bold flex items-center gap-2 text-xs sm:text-sm">
-                      <UserOutlined /> Member-wise Total Due ({memberRows.length})
+                    <span className="font-bold flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm whitespace-nowrap">
+                      <UserOutlined />
+                      <span className="sm:hidden">Members ({memberRows.length})</span>
+                      <span className="hidden sm:inline">
+                        Member-wise Total Due ({memberRows.length})
+                      </span>
                     </span>
                   ),
                 },
                 {
                   key: 'events',
                   label: (
-                    <span className="font-bold flex items-center gap-2 text-xs sm:text-sm">
-                      <WalletOutlined /> Event / Subscription Statement ({eventStatementRows.length})
+                    <span className="font-bold flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm whitespace-nowrap">
+                      <WalletOutlined />
+                      <span className="sm:hidden">
+                        Events &amp; Subs ({eventStatementRows.length})
+                      </span>
+                      <span className="hidden sm:inline">
+                        Event / Subscription Statement ({eventStatementRows.length})
+                      </span>
                     </span>
                   ),
                 },
@@ -531,37 +544,47 @@ function MemberDuesContent() {
                           key={row.memberLedgerId}
                           className="bg-gray-50 rounded-2xl p-4 border border-gray-200/80 space-y-3"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <h3 className="font-black text-gray-900 text-sm">
+                          <div className="flex items-start justify-between gap-2.5">
+                            <div className="min-w-0 flex-1">
+                              <h3 className="font-black text-gray-900 text-sm leading-snug break-words">
                                 {row.memberName}
                               </h3>
-                              <p className="font-mono text-xs font-bold text-[#3447AA]">
+                              <p className="font-mono text-xs font-bold text-[#3447AA] mt-0.5 break-all">
                                 {row.memberCode}
-                                {row.formNo ? ` • Form #${row.formNo}` : ''}
+                                {row.formNo ? ` • #${row.formNo}` : ''}
                               </p>
+                              {row.phone && (
+                                <p className="text-[11px] text-gray-500 mt-0.5">{row.phone}</p>
+                              )}
                               {row.committeeRole && (
-                                <Tag color="gold" className="mt-1 text-[10px] font-bold">
+                                <Tag color="gold" className="mt-1.5 text-[10px] font-bold m-0">
                                   {row.committeeRole}
                                 </Tag>
                               )}
                             </div>
-                            {row.scopedTotalDue > 0 ? (
-                              <Tag color="error" className="font-bold text-xs m-0">
-                                Total Due: ₹{row.scopedTotalDue.toLocaleString('en-IN')}
-                              </Tag>
-                            ) : (
-                              <Tag color="success" className="font-bold text-xs m-0">
-                                ✓ Cleared
-                              </Tag>
-                            )}
+                            <div className="shrink-0 text-right">
+                              {row.scopedTotalDue > 0 ? (
+                                <>
+                                  <span className="inline-block px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-600 font-black text-xs whitespace-nowrap">
+                                    ₹{row.scopedTotalDue.toLocaleString('en-IN')}
+                                  </span>
+                                  <p className="text-[10px] text-gray-400 font-medium mt-1">
+                                    Total Due
+                                  </p>
+                                </>
+                              ) : (
+                                <Tag color="success" className="font-bold text-xs m-0 whitespace-nowrap">
+                                  ✓ Cleared
+                                </Tag>
+                              )}
+                            </div>
                           </div>
 
                           <Button
                             block
                             icon={<EyeOutlined />}
                             onClick={() => setSelectedMember(row)}
-                            className="rounded-xl font-bold text-xs h-9"
+                            className="rounded-xl font-bold text-xs h-10"
                           >
                             View ({row.scopedDueCount} pending)
                           </Button>
@@ -678,29 +701,44 @@ function MemberDuesContent() {
                           key={ev.id}
                           className="bg-gray-50 rounded-2xl p-4 border border-gray-200/80 space-y-3"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
+                          <div className="flex items-start justify-between gap-2.5">
+                            <div className="min-w-0 flex-1">
                               <Tag
                                 color={ev.category === 'SUBSCRIPTION' ? 'blue' : 'purple'}
-                                className="font-bold text-[10px] uppercase rounded-md mb-1"
+                                className="font-bold text-[10px] uppercase rounded-md mb-1 m-0"
                               >
                                 {ev.category === 'SUBSCRIPTION' ? 'Subscription' : 'Event'}
                               </Tag>
-                              <h3 className="font-black text-gray-900 text-sm">{ev.title}</h3>
+                              <h3 className="font-black text-gray-900 text-sm leading-snug break-words mt-1">
+                                {ev.title}
+                              </h3>
+                              <p className="text-[11px] text-gray-500 mt-1">
+                                {dayjs(ev.date).format('DD MMM YYYY')} &bull;{' '}
+                                {ev.contributionAmount > 0
+                                  ? `Fee: ₹${ev.contributionAmount.toLocaleString('en-IN')}`
+                                  : 'Voluntary'}
+                              </p>
                               <p className="text-[11px] text-gray-500 mt-0.5">
-                                {dayjs(ev.date).format('DD MMM YYYY')} &bull; Fee: ₹
-                                {ev.contributionAmount.toLocaleString('en-IN')}
+                                Members with due: <strong>{ev.dueMembersCount}</strong> /{' '}
+                                {ev.applicableMembersCount}
                               </p>
                             </div>
-                            {ev.totalDue > 0 ? (
-                              <Tag color="error" className="font-bold text-xs m-0">
-                                Due: ₹{ev.totalDue.toLocaleString('en-IN')}
-                              </Tag>
-                            ) : (
-                              <Tag color="success" className="font-bold text-xs m-0">
-                                ✓ Cleared
-                              </Tag>
-                            )}
+                            <div className="shrink-0 text-right">
+                              {ev.totalDue > 0 ? (
+                                <>
+                                  <span className="inline-block px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-600 font-black text-xs whitespace-nowrap">
+                                    ₹{ev.totalDue.toLocaleString('en-IN')}
+                                  </span>
+                                  <p className="text-[10px] text-gray-400 font-medium mt-1">
+                                    Total Due
+                                  </p>
+                                </>
+                              ) : (
+                                <Tag color="success" className="font-bold text-xs m-0 whitespace-nowrap">
+                                  ✓ Cleared
+                                </Tag>
+                              )}
+                            </div>
                           </div>
 
                           <Button
@@ -708,7 +746,7 @@ function MemberDuesContent() {
                             type="primary"
                             icon={<EyeOutlined />}
                             onClick={() => handleOpenEventView(ev)}
-                            className="bg-[#3447AA] rounded-xl font-bold text-xs h-9"
+                            className="bg-[#3447AA] rounded-xl font-bold text-xs h-10"
                           >
                             View Full List ({ev.applicableMembersCount} members)
                           </Button>
@@ -817,25 +855,27 @@ function MemberDuesContent() {
       <Modal
         open={!!selectedMember}
         onCancel={() => setSelectedMember(null)}
+        centered
         footer={[
           <Button
             key="close"
             onClick={() => setSelectedMember(null)}
-            className="rounded-xl font-semibold"
+            className="rounded-xl font-semibold h-9"
           >
             Close
           </Button>,
         ]}
         width={760}
+        style={{ maxWidth: 'calc(100vw - 24px)' }}
         destroyOnHidden
         title={
           selectedMember && (
-            <div className="space-y-0.5">
+            <div className="space-y-0.5 pr-6">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-base font-black text-gray-900">
+                <span className="text-sm sm:text-base font-black text-gray-900">
                   {selectedMember.memberName}
                 </span>
-                <span className="font-mono text-xs font-bold text-[#3447AA] bg-blue-50 px-2 py-0.5 rounded-md">
+                <span className="font-mono text-[11px] sm:text-xs font-bold text-[#3447AA] bg-blue-50 px-2 py-0.5 rounded-md">
                   {selectedMember.memberCode}
                 </span>
                 {selectedMember.committeeRole && (
@@ -844,7 +884,7 @@ function MemberDuesContent() {
                   </Tag>
                 )}
               </div>
-              <p className="text-xs text-gray-500 font-normal">
+              <p className="text-[11px] sm:text-xs text-gray-500 font-normal">
                 {selectedMember.formNo ? `Form #${selectedMember.formNo} • ` : ''}
                 {selectedMember.phone ? `Mobile: ${selectedMember.phone}` : 'All (Event & Subscription) Statement'}
               </p>
@@ -854,90 +894,141 @@ function MemberDuesContent() {
       >
         {selectedMember && (
           <div className="space-y-4 pt-2">
-            <div className="bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center justify-between">
+            <div className="bg-red-50 border border-red-100 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase text-red-500">Total Due</p>
-                <p className="text-2xl font-black text-red-600 mt-0.5">
+                <p className="text-[10px] sm:text-[11px] font-bold uppercase text-red-500">Total Due</p>
+                <p className="text-xl sm:text-2xl font-black text-red-600 mt-0.5">
                   ₹{selectedMember.totalDue.toLocaleString('en-IN')}
                 </p>
               </div>
-              <Tag color={selectedMember.totalDue > 0 ? 'error' : 'success'} className="font-bold">
+              <Tag color={selectedMember.totalDue > 0 ? 'error' : 'success'} className="font-bold m-0 shrink-0">
                 {selectedMember.totalDue > 0
                   ? `${selectedMember.dueItemsCount} Pending`
                   : '✓ All Cleared'}
               </Tag>
             </div>
 
-            <Table
-              dataSource={selectedMember.items}
-              rowKey="key"
-              size="small"
-              pagination={{ pageSize: 8, showSizeChanger: false }}
-              columns={[
-                {
-                  title: 'Event / Subscription',
-                  key: 'title',
-                  render: (_, it) => (
-                    <div>
-                      <p className="text-xs font-bold text-gray-800">{it.title}</p>
-                      <span className="text-[10px] text-gray-400">
+            {/* Mobile Card List */}
+            <div className="block sm:hidden space-y-2.5 max-h-[52vh] overflow-y-auto pr-0.5">
+              {selectedMember.items.map((it) => (
+                <div
+                  key={it.key}
+                  className="bg-gray-50 rounded-xl p-3 border border-gray-200/80 space-y-2 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <Tag
+                        color={it.category === 'SUBSCRIPTION' ? 'blue' : 'purple'}
+                        className="font-bold text-[9px] uppercase rounded m-0 mb-1"
+                      >
+                        {it.category === 'SUBSCRIPTION' ? 'Subscription' : 'Event'}
+                      </Tag>
+                      <p className="font-bold text-gray-900 leading-snug break-words">{it.title}</p>
+                      <p className="text-[10px] text-gray-400 mt-0.5">
                         {dayjs(it.date).format('DD MMM YYYY')}
-                      </span>
+                      </p>
                     </div>
-                  ),
-                },
-                {
-                  title: 'Type',
-                  dataIndex: 'category',
-                  key: 'category',
-                  render: (cat: DuesCategory) => (
-                    <Tag
-                      color={cat === 'SUBSCRIPTION' ? 'blue' : 'purple'}
-                      className="font-bold text-[10px] uppercase rounded-md"
-                    >
-                      {cat === 'SUBSCRIPTION' ? 'Subscription' : 'Event'}
-                    </Tag>
-                  ),
-                },
-                {
-                  title: 'Required',
-                  dataIndex: 'required',
-                  key: 'required',
-                  align: 'right',
-                  render: (val: number) => `₹${val.toLocaleString('en-IN')}`,
-                },
-                {
-                  title: 'Paid',
-                  dataIndex: 'paid',
-                  key: 'paid',
-                  align: 'right',
-                  render: (val: number) => (
-                    <span className="font-bold text-green-700">
-                      ₹{val.toLocaleString('en-IN')}
+                    <div className="shrink-0 text-right">
+                      {it.status === 'DUE' ? (
+                        <Tag color="error" className="font-bold text-[10px] m-0 whitespace-nowrap">
+                          Due: ₹{it.dueAmount.toLocaleString('en-IN')}
+                        </Tag>
+                      ) : it.status === 'DONATION' ? (
+                        <Tag color="gold" className="font-bold text-[10px] m-0 whitespace-nowrap">
+                          +₹{it.donationAmt.toLocaleString('en-IN')}
+                        </Tag>
+                      ) : (
+                        <Tag color="success" className="font-bold text-[10px] m-0 whitespace-nowrap">
+                          ✓ Cleared
+                        </Tag>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-gray-200/70">
+                    <span className="text-gray-500">
+                      Required: <strong className="text-gray-800">₹{it.required.toLocaleString('en-IN')}</strong>
                     </span>
-                  ),
-                },
-                {
-                  title: 'Status',
-                  key: 'status',
-                  align: 'right',
-                  render: (_, it) =>
-                    it.status === 'DUE' ? (
-                      <Tag color="error" className="font-bold text-[10px]">
-                        Due: ₹{it.dueAmount.toLocaleString('en-IN')}
-                      </Tag>
-                    ) : it.status === 'DONATION' ? (
-                      <Tag color="gold" className="font-bold text-[10px]">
-                        ✓ Paid + ₹{it.donationAmt.toLocaleString('en-IN')}
-                      </Tag>
-                    ) : (
-                      <Tag color="success" className="font-bold text-[10px]">
-                        ✓ Cleared
+                    <span className="text-gray-500">
+                      Paid: <strong className="text-green-700">₹{it.paid.toLocaleString('en-IN')}</strong>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <Table
+                dataSource={selectedMember.items}
+                rowKey="key"
+                size="small"
+                pagination={{ pageSize: 8, showSizeChanger: false }}
+                columns={[
+                  {
+                    title: 'Event / Subscription',
+                    key: 'title',
+                    render: (_, it) => (
+                      <div>
+                        <p className="text-xs font-bold text-gray-800">{it.title}</p>
+                        <span className="text-[10px] text-gray-400">
+                          {dayjs(it.date).format('DD MMM YYYY')}
+                        </span>
+                      </div>
+                    ),
+                  },
+                  {
+                    title: 'Type',
+                    dataIndex: 'category',
+                    key: 'category',
+                    render: (cat: DuesCategory) => (
+                      <Tag
+                        color={cat === 'SUBSCRIPTION' ? 'blue' : 'purple'}
+                        className="font-bold text-[10px] uppercase rounded-md"
+                      >
+                        {cat === 'SUBSCRIPTION' ? 'Subscription' : 'Event'}
                       </Tag>
                     ),
-                },
-              ]}
-            />
+                  },
+                  {
+                    title: 'Required',
+                    dataIndex: 'required',
+                    key: 'required',
+                    align: 'right',
+                    render: (val: number) => `₹${val.toLocaleString('en-IN')}`,
+                  },
+                  {
+                    title: 'Paid',
+                    dataIndex: 'paid',
+                    key: 'paid',
+                    align: 'right',
+                    render: (val: number) => (
+                      <span className="font-bold text-green-700">
+                        ₹{val.toLocaleString('en-IN')}
+                      </span>
+                    ),
+                  },
+                  {
+                    title: 'Status',
+                    key: 'status',
+                    align: 'right',
+                    render: (_, it) =>
+                      it.status === 'DUE' ? (
+                        <Tag color="error" className="font-bold text-[10px]">
+                          Due: ₹{it.dueAmount.toLocaleString('en-IN')}
+                        </Tag>
+                      ) : it.status === 'DONATION' ? (
+                        <Tag color="gold" className="font-bold text-[10px]">
+                          ✓ Paid + ₹{it.donationAmt.toLocaleString('en-IN')}
+                        </Tag>
+                      ) : (
+                        <Tag color="success" className="font-bold text-[10px]">
+                          ✓ Cleared
+                        </Tag>
+                      ),
+                  },
+                ]}
+              />
+            </div>
           </div>
         )}
       </Modal>
@@ -946,12 +1037,13 @@ function MemberDuesContent() {
       <Modal
         open={!!selectedEventRow}
         onCancel={() => setSelectedEventRow(null)}
+        centered
         footer={[
           <Button
             key="export"
             icon={<DownloadOutlined />}
             onClick={handleExportEventModalCsv}
-            className="rounded-xl font-semibold"
+            className="rounded-xl font-semibold h-9"
           >
             Export CSV
           </Button>,
@@ -959,16 +1051,17 @@ function MemberDuesContent() {
             key="close"
             type="primary"
             onClick={() => setSelectedEventRow(null)}
-            className="bg-[#3447AA] rounded-xl font-bold"
+            className="bg-[#3447AA] rounded-xl font-bold h-9"
           >
             Close
           </Button>,
         ]}
         width={820}
+        style={{ maxWidth: 'calc(100vw - 24px)' }}
         destroyOnHidden
         title={
           selectedEventRow && (
-            <div className="space-y-1">
+            <div className="space-y-1 pr-6">
               <div className="flex flex-wrap items-center gap-2">
                 <Tag
                   color={selectedEventRow.category === 'SUBSCRIPTION' ? 'blue' : 'purple'}
@@ -976,11 +1069,11 @@ function MemberDuesContent() {
                 >
                   {selectedEventRow.category === 'SUBSCRIPTION' ? 'Subscription' : 'Event'}
                 </Tag>
-                <span className="text-base font-black text-gray-900">
+                <span className="text-sm sm:text-base font-black text-gray-900 leading-snug">
                   {selectedEventRow.title}
                 </span>
               </div>
-              <p className="text-xs text-gray-500 font-normal">
+              <p className="text-[11px] sm:text-xs text-gray-500 font-normal">
                 Date: {dayjs(selectedEventRow.date).format('DD MMM YYYY')} &bull; Fee per Member: ₹
                 {selectedEventRow.contributionAmount.toLocaleString('en-IN')}
               </p>
@@ -991,16 +1084,16 @@ function MemberDuesContent() {
         {selectedEventRow && (
           <div className="space-y-4 pt-2">
             {/* Summary Strip */}
-            <div className="bg-red-50 border border-red-100 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-red-50 border border-red-100 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase text-red-500">
+                <p className="text-[10px] sm:text-[11px] font-bold uppercase text-red-500">
                   Total Due for {selectedEventRow.title}
                 </p>
-                <p className="text-2xl font-black text-red-600 mt-0.5">
+                <p className="text-xl sm:text-2xl font-black text-red-600 mt-0.5">
                   ₹{selectedEventRow.totalDue.toLocaleString('en-IN')}
                 </p>
               </div>
-              <div className="text-right text-xs text-gray-600">
+              <div className="text-left sm:text-right text-xs text-gray-600">
                 <p>
                   <strong>{selectedEventRow.dueMembersCount}</strong> members with due
                 </p>
@@ -1018,12 +1111,12 @@ function MemberDuesContent() {
                 value={eventModalSearch}
                 onChange={(e) => setEventModalSearch(e.target.value)}
                 allowClear
-                className="w-full sm:w-64 rounded-xl text-xs h-9"
+                className="w-full sm:w-64 rounded-xl text-xs h-10 sm:h-9"
               />
               <Select
                 value={eventModalStatus}
                 onChange={setEventModalStatus}
-                className="w-full sm:w-44 text-xs h-9"
+                className="w-full sm:w-44 text-xs h-10 sm:h-9"
                 options={[
                   { label: `All Members (${selectedEventRow.applicableMembersCount})`, value: 'ALL' },
                   { label: `Due Pending (${selectedEventRow.dueMembersCount})`, value: 'DUE' },
@@ -1037,83 +1130,140 @@ function MemberDuesContent() {
               />
             </div>
 
-            <Table
-              dataSource={eventModalMembers}
-              rowKey="key"
-              size="small"
-              pagination={{ pageSize: 10, showSizeChanger: true }}
-              columns={[
-                {
-                  title: 'Member',
-                  key: 'member',
-                  render: (_, it) => (
-                    <div>
-                      <p className="text-xs font-bold text-gray-900">{it.memberName}</p>
-                      <p className="text-[11px] text-gray-500">
-                        <span className="font-mono font-bold text-[#3447AA]">
-                          {it.memberCode}
-                        </span>
-                        {it.formNo ? ` • Form #${it.formNo}` : ''}
-                        {it.phone ? ` • ${it.phone}` : ''}
-                      </p>
+            {/* Mobile Card List */}
+            <div className="block sm:hidden space-y-2.5 max-h-[48vh] overflow-y-auto pr-0.5">
+              {eventModalMembers.length === 0 ? (
+                <div className="py-6 text-center">
+                  <Empty description="No matching members" />
+                </div>
+              ) : (
+                eventModalMembers.map((it) => (
+                  <div
+                    key={it.key}
+                    className="bg-gray-50 rounded-xl p-3 border border-gray-200/80 space-y-2 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-gray-900 leading-snug break-words">
+                          {it.memberName}
+                        </p>
+                        <p className="text-[11px] text-gray-500 mt-0.5 break-all">
+                          <span className="font-mono font-bold text-[#3447AA]">
+                            {it.memberCode}
+                          </span>
+                          {it.formNo ? ` • #${it.formNo}` : ''}
+                          {it.phone ? ` • ${it.phone}` : ''}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        {it.dueAmount > 0 ? (
+                          <span className="inline-block px-2 py-0.5 rounded-md bg-red-50 border border-red-200 text-red-600 font-black text-[11px] whitespace-nowrap">
+                            Due: ₹{it.dueAmount.toLocaleString('en-IN')}
+                          </span>
+                        ) : it.status === 'DONATION' ? (
+                          <Tag color="gold" className="font-bold text-[10px] m-0 whitespace-nowrap">
+                            +₹{it.donationAmt.toLocaleString('en-IN')}
+                          </Tag>
+                        ) : (
+                          <Tag color="success" className="font-bold text-[10px] m-0 whitespace-nowrap">
+                            ✓ Cleared
+                          </Tag>
+                        )}
+                      </div>
                     </div>
-                  ),
-                },
-                {
-                  title: 'Required',
-                  dataIndex: 'required',
-                  key: 'required',
-                  align: 'right',
-                  render: (val: number) => `₹${val.toLocaleString('en-IN')}`,
-                },
-                {
-                  title: 'Paid',
-                  dataIndex: 'paid',
-                  key: 'paid',
-                  align: 'right',
-                  render: (val: number) => (
-                    <span className="font-bold text-green-700">
-                      ₹{val.toLocaleString('en-IN')}
-                    </span>
-                  ),
-                },
-                {
-                  title: 'Total Due',
-                  dataIndex: 'dueAmount',
-                  key: 'dueAmount',
-                  align: 'right',
-                  sorter: (a, b) => a.dueAmount - b.dueAmount,
-                  render: (val: number) => (
-                    <span
-                      className={`font-black text-xs ${
-                        val > 0 ? 'text-red-600' : 'text-green-600'
-                      }`}
-                    >
-                      ₹{val.toLocaleString('en-IN')}
-                    </span>
-                  ),
-                },
-                {
-                  title: 'Status',
-                  key: 'status',
-                  align: 'center',
-                  render: (_, it) =>
-                    it.status === 'DUE' ? (
-                      <Tag color="error" className="font-bold text-[10px]">
-                        Due Pending
-                      </Tag>
-                    ) : it.status === 'DONATION' ? (
-                      <Tag color="gold" className="font-bold text-[10px]">
-                        ✓ Paid + ₹{it.donationAmt.toLocaleString('en-IN')} Donation
-                      </Tag>
-                    ) : (
-                      <Tag color="success" className="font-bold text-[10px]">
-                        ✓ Cleared
-                      </Tag>
+                    <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-gray-200/70">
+                      <span className="text-gray-500">
+                        Required: <strong className="text-gray-800">₹{it.required.toLocaleString('en-IN')}</strong>
+                      </span>
+                      <span className="text-gray-500">
+                        Paid: <strong className="text-green-700">₹{it.paid.toLocaleString('en-IN')}</strong>
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <Table
+                dataSource={eventModalMembers}
+                rowKey="key"
+                size="small"
+                pagination={{ pageSize: 10, showSizeChanger: true }}
+                columns={[
+                  {
+                    title: 'Member',
+                    key: 'member',
+                    render: (_, it) => (
+                      <div>
+                        <p className="text-xs font-bold text-gray-900">{it.memberName}</p>
+                        <p className="text-[11px] text-gray-500">
+                          <span className="font-mono font-bold text-[#3447AA]">
+                            {it.memberCode}
+                          </span>
+                          {it.formNo ? ` • Form #${it.formNo}` : ''}
+                          {it.phone ? ` • ${it.phone}` : ''}
+                        </p>
+                      </div>
                     ),
-                },
-              ]}
-            />
+                  },
+                  {
+                    title: 'Required',
+                    dataIndex: 'required',
+                    key: 'required',
+                    align: 'right',
+                    render: (val: number) => `₹${val.toLocaleString('en-IN')}`,
+                  },
+                  {
+                    title: 'Paid',
+                    dataIndex: 'paid',
+                    key: 'paid',
+                    align: 'right',
+                    render: (val: number) => (
+                      <span className="font-bold text-green-700">
+                        ₹{val.toLocaleString('en-IN')}
+                      </span>
+                    ),
+                  },
+                  {
+                    title: 'Total Due',
+                    dataIndex: 'dueAmount',
+                    key: 'dueAmount',
+                    align: 'right',
+                    sorter: (a, b) => a.dueAmount - b.dueAmount,
+                    render: (val: number) => (
+                      <span
+                        className={`font-black text-xs ${
+                          val > 0 ? 'text-red-600' : 'text-green-600'
+                        }`}
+                      >
+                        ₹{val.toLocaleString('en-IN')}
+                      </span>
+                    ),
+                  },
+                  {
+                    title: 'Status',
+                    key: 'status',
+                    align: 'center',
+                    render: (_, it) =>
+                      it.status === 'DUE' ? (
+                        <Tag color="error" className="font-bold text-[10px]">
+                          Due Pending
+                        </Tag>
+                      ) : it.status === 'DONATION' ? (
+                        <Tag color="gold" className="font-bold text-[10px]">
+                          ✓ Paid + ₹{it.donationAmt.toLocaleString('en-IN')} Donation
+                        </Tag>
+                      ) : (
+                        <Tag color="success" className="font-bold text-[10px]">
+                          ✓ Cleared
+                        </Tag>
+                      ),
+                  },
+                ]}
+              />
+            </div>
           </div>
         )}
       </Modal>

@@ -244,6 +244,9 @@ export default function MemberTransactionsPage() {
         if (memberTxEventIds.has(ev.id)) return true;
         // Always show if formally assigned via event_dues
         if (assignedEventIds.has(ev.id)) return true;
+        // Registration fees are assignment-based only (never auto-bill from admission year
+        // if there is no event_dues row and no transaction for this member)
+        if (ev.title.toLowerCase().includes('registration fee')) return false;
         // If the event has event_dues rows in the system (it's assignment-based) but
         // this member is NOT assigned and has no transaction → hide (not their event)
         if (allDuesEventIds.has(ev.id)) return false;

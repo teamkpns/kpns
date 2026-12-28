@@ -231,9 +231,12 @@ export async function fetchAndComputeAllMemberDues(
       const evYear = dayjs(ev.event_date).year();
 
       // Match applicability filtering from member/transactions/page.tsx
+      const isRegFee = ev.title.toLowerCase().includes('registration fee');
       if (baseReq <= 0) {
         if (!hasTx) continue;
       } else if (!hasTx && !assignedRow) {
+        // Registration fees are strictly assignment-based (do not auto-bill from admission year)
+        if (isRegFee) continue;
         if (allDuesEventIds.has(ev.id)) continue;
         if (admissionYear !== null && evYear < admissionYear) continue;
       }
@@ -246,7 +249,6 @@ export async function fetchAndComputeAllMemberDues(
         .filter((t) => t.type === 'member_donation' || t.type?.toLowerCase().includes('donation'))
         .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
-      const isRegFee = ev.title.toLowerCase().includes('registration fee');
       let isApplicable = true;
       if (isRegFee && admissionYear !== null && admissionYear !== evYear && feePaidAmt === 0) {
         isApplicable = false;
