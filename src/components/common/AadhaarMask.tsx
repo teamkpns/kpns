@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Button, Tooltip } from 'antd';
 import { EyeOutlined, EyeInvisibleOutlined } from '@ant-design/icons';
-import { maskAadhaar } from '@/lib/utils';
+import { formatAadhaar, maskAadhaar, normalizeAadhaar } from '@/lib/utils';
 
 interface AadhaarMaskProps {
   aadhaar?: string;
@@ -16,13 +16,13 @@ export const AadhaarMask: React.FC<AadhaarMaskProps> = ({
 }) => {
   const [showFull, setShowFull] = useState(false);
 
-  if (!aadhaar) {
+  const normalized = normalizeAadhaar(aadhaar);
+  if (!normalized) {
     return <span className="text-gray-400 italic">Not Provided</span>;
   }
 
-  const clean = aadhaar.replace(/\s+/g, '');
-  const formattedFull = clean.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3');
-  const masked = maskAadhaar(clean);
+  const formattedFull = formatAadhaar(normalized);
+  const masked = maskAadhaar(normalized);
 
   return (
     <div className="inline-flex items-center gap-2 font-mono text-gray-800 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-200 text-sm">

@@ -22,10 +22,10 @@ import { ProfileCompletionCard } from '@/components/common/ProfileCompletionCard
 import { StatusTag } from '@/components/common/StatusTag';
 import { usePortal } from '@/context/portal-context';
 import { KPNS_COLORS } from '@/lib/constants';
-import { formatDate, hasMemberDuesAccess } from '@/lib/utils';
+import { calculateProfileCompletion, formatDate, hasMemberDuesAccess } from '@/lib/utils';
 
 export default function MemberDashboardPage() {
-  const { currentUser, currentRole, members, clubSettings } = usePortal();
+  const { currentUser, currentRole, members, clubSettings, updateMemberProfile } = usePortal();
   const canViewMemberDues = hasMemberDuesAccess(currentUser, currentRole, members);
 
   // Greeting based on time
@@ -64,6 +64,10 @@ export default function MemberDashboardPage() {
     ...(currentUser || {}),
     ...(liveMember || {}),
   };
+
+  // Recompute live so invalid placeholder values (user*@kpns.in, K, 01-01-1934)
+  // are always flagged under Profile Completion
+  const liveCompletion = calculateProfileCompletion(user);
 
   return (
     <MemberLayout>
@@ -204,8 +208,10 @@ export default function MemberDashboardPage() {
 
           {/* Profile Completion Widget (Specification Section 10) */}
           <ProfileCompletionCard
-            score={user.profileCompletion || 85}
-            missingFields={user.missingFields || []}
+            score={liveCompletion.score}
+            missingFields={liveCompletion.missingFields}
+            member={user}
+            onUpdateMember={updateMemberProfile}
           />
         </div>
 

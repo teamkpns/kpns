@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import dayjs from 'dayjs';
-import { Button, Tabs, Empty, Spin, Modal } from 'antd';
+import { Button, Tabs, Empty, Modal } from 'antd';
 import {
   HeartFilled,
   MedicineBoxOutlined,
@@ -29,6 +29,7 @@ import {
 import { Header } from '@/components/common/Header';
 import { Footer } from '@/components/common/Footer';
 import { MobileBottomNav } from '@/components/common/MobileBottomNav';
+import { ActivityPostsSkeleton, PortalShellSkeleton } from '@/components/common/Skeletons';
 import { usePortal } from '@/context/portal-context';
 import { ActivityPost } from '@/types';
 import {
@@ -550,9 +551,7 @@ function AboutContent() {
             </div>
 
             {isLoading ? (
-              <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-16 flex justify-center">
-                <Spin size="large" />
-              </div>
+              <ActivityPostsSkeleton />
             ) : activityPosts.filter((p) => p.published).length === 0 ? (
               <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-16">
                 <Empty
@@ -1414,13 +1413,7 @@ function AboutContent() {
 
 export default function AboutPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
-          <Spin size="large" />
-        </div>
-      }
-    >
+    <Suspense fallback={<PortalShellSkeleton />}>
       <AboutContent />
     </Suspense>
   );

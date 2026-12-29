@@ -15,6 +15,7 @@ import confetti from 'canvas-confetti';
 import { Header } from '@/components/common/Header';
 import { MobileBottomNav } from '@/components/common/MobileBottomNav';
 import { StatusTag } from '@/components/common/StatusTag';
+import { SubmissionSuccessSkeleton } from '@/components/common/Skeletons';
 import { usePortal } from '@/context/portal-context';
 import { downloadApplicationPdf } from '@/lib/application-pdf';
 import { calculateMembershipFeeBreakdown } from '@/lib/utils';
@@ -286,11 +287,7 @@ export default function ApplicationSuccessPage() {
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col pb-20 lg:pb-12">
       <Header />
       <main className="flex-1 flex items-center justify-center">
-        <Suspense
-          fallback={
-            <div className="text-center py-20 text-gray-500">Loading submission status...</div>
-          }
-        >
+        <Suspense fallback={<SubmissionSuccessSkeleton />}>
           <SuccessContent />
         </Suspense>
       </main>

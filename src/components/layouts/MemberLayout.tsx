@@ -9,14 +9,14 @@ import {
   KeyOutlined,
   BellOutlined,
   LogoutOutlined,
-  LoadingOutlined,
   SwapOutlined,
   WalletOutlined,
   AuditOutlined,
 } from '@ant-design/icons';
-import { Button, Avatar, Spin } from 'antd';
+import { Button, Avatar } from 'antd';
 import { Header } from '@/components/common/Header';
 import { MobileBottomNav } from '@/components/common/MobileBottomNav';
+import { PortalShellSkeleton } from '@/components/common/Skeletons';
 import { usePortal } from '@/context/portal-context';
 import { KPNS_COLORS } from '@/lib/constants';
 import { hasMemberDuesAccess } from '@/lib/utils';
@@ -60,14 +60,9 @@ export const MemberLayout: React.FC<{ children: React.ReactNode }> = ({ children
     { label: 'Notifications', href: '/member/notifications', icon: <BellOutlined />, badge: unread },
   ];
 
-  // If session is initializing or user is not authenticated, show loading spinner
+  // If session is initializing or user is not authenticated, show skeleton
   if (isLoading || !currentUser) {
-    return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center items-center">
-        <Spin indicator={<LoadingOutlined style={{ fontSize: 36, color: '#3447AA' }} spin />} />
-        <p className="mt-4 text-xs font-semibold text-gray-500">Checking authorization...</p>
-      </div>
-    );
+    return <PortalShellSkeleton />;
   }
 
   return (

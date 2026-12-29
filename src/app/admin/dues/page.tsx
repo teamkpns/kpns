@@ -11,7 +11,6 @@ import {
   Input,
   Modal,
   Select,
-  Spin,
   Table,
   Tabs,
   Tag,
@@ -31,6 +30,7 @@ import {
 import dayjs from 'dayjs';
 import { AdminLayout } from '@/components/layouts/AdminLayout';
 import { MemberLayout } from '@/components/layouts/MemberLayout';
+import { DuesPageSkeleton, PortalShellSkeleton } from '@/components/common/Skeletons';
 import { usePortal } from '@/context/portal-context';
 import { getEffectiveCommitteeRole, hasMemberDuesAccess } from '@/lib/utils';
 import {
@@ -398,14 +398,7 @@ function MemberDuesContent() {
       </div>
 
       {/* Loading */}
-      {loading && (
-        <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
-          <Spin size="large" />
-          <p className="mt-4 text-xs font-semibold text-gray-500">
-            Loading all member dues, events &amp; subscription records...
-          </p>
-        </div>
-      )}
+      {loading && <DuesPageSkeleton />}
 
       {/* Error */}
       {!loading && errorMsg && (
@@ -1293,14 +1286,7 @@ export default function AdminMemberDuesPage() {
   }, [currentUser, isLoading, canViewDues, router, message]);
 
   if (isLoading || !currentUser || !canViewDues) {
-    return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center items-center">
-        <Spin size="large" />
-        <p className="mt-4 text-xs font-semibold text-gray-500">
-          Verifying Managing Committee access...
-        </p>
-      </div>
-    );
+    return <PortalShellSkeleton />;
   }
 
   if (isAdmin) {

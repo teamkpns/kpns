@@ -283,6 +283,7 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
               password: m.password || 'kpns@2026',
               createdAt: m.created_at,
               updatedAt: m.updated_at,
+              lastLogin: m.last_login || undefined,
             };
           });
           setMembers(mapped);
@@ -668,15 +669,30 @@ export const PortalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return false;
     }
 
-    // 5. Successful login
-    setCurrentUser(found);
-    setCurrentRole(found.role);
+    // 5. Successful login — record live lastLogin timestamp
+    const nowIso = new Date().toISOString();
+    const updatedUser: Member = { ...found, lastLogin: nowIso };
+    setCurrentUser(updatedUser);
+    setCurrentRole(updatedUser.role);
+    setMembers((prev) =>
+      prev.map((m) =>
+        m.memberId === updatedUser.memberId ? { ...m, lastLogin: nowIso } : m
+      )
+    );
     if (typeof window !== 'undefined') {
-      localStorage.setItem('kpns_auth_user_id', found.memberId);
-      localStorage.setItem('kpns_auth_role', found.role);
-      localStorage.setItem('kpns_auth_user', JSON.stringify(found));
+      localStorage.setItem('kpns_auth_user_id', updatedUser.memberId);
+      localStorage.setItem('kpns_auth_role', updatedUser.role);
+      localStorage.setItem('kpns_auth_user', JSON.stringify(updatedUser));
     }
-    addActivityLog('User Logged In', found.memberId, `Logged in with ${identifier}`);
+    // Best-effort sync last_login to Supabase
+    supabase
+      .from('members')
+      .update({ last_login: nowIso })
+      .eq('member_id', updatedUser.memberId)
+      .then(({ error }) => {
+        if (error) console.warn('Could not update last_login:', error.message);
+      });
+    addActivityLog('User Logged In', updatedUser.memberId, `Logged in with ${identifier}`);
     return true;
   };
 

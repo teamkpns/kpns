@@ -7,7 +7,6 @@ import {
   Tag,
   Button,
   Card,
-  Spin,
   Alert,
   Modal,
   Input,
@@ -35,6 +34,7 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { MemberLayout } from '@/components/layouts/MemberLayout';
+import { TransactionsPageSkeleton } from '@/components/common/Skeletons';
 import { usePortal } from '@/context/portal-context';
 import { transactionsSupabase } from '@/lib/supabase/transactions-client';
 import { KPNS_COLORS } from '@/lib/constants';
@@ -419,14 +419,7 @@ export default function MemberTransactionsPage() {
         </div>
 
         {/* Loading state */}
-        {loading && (
-          <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
-            <Spin size="large" />
-            <p className="mt-4 text-xs font-semibold text-gray-500">
-              Connecting to secure accounts ledger database...
-            </p>
-          </div>
-        )}
+        {loading && <TransactionsPageSkeleton />}
 
         {/* Error state */}
         {!loading && errorMsg && (

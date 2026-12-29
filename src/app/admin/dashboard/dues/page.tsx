@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Spin } from 'antd';
+import { PortalShellSkeleton } from '@/components/common/Skeletons';
 
 export default function AdminDashboardDuesRedirectPage() {
   const router = useRouter();
@@ -11,10 +11,5 @@ export default function AdminDashboardDuesRedirectPage() {
     router.replace('/admin/dues');
   }, [router]);
 
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center items-center">
-      <Spin size="large" />
-      <p className="mt-4 text-xs font-semibold text-gray-500">Opening Member Dues...</p>
-    </div>
-  );
+  return <PortalShellSkeleton />;
 }

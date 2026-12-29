@@ -32,9 +32,17 @@ import { MemberLayout } from '@/components/layouts/MemberLayout';
 import { StatusTag } from '@/components/common/StatusTag';
 import { AadhaarMask } from '@/components/common/AadhaarMask';
 import { ImageCropModal } from '@/components/common/ImageCropModal';
+import { ProfilePageSkeleton } from '@/components/common/Skeletons';
 import { usePortal } from '@/context/portal-context';
 import { BLOOD_GROUPS, INDIAN_STATES, WEST_BENGAL_DISTRICTS, KPNS_COLORS } from '@/lib/constants';
-import { formatDate } from '@/lib/utils';
+import {
+  formatDate,
+  isInvalidBloodGroup,
+  isInvalidDob,
+  isInvalidEmail,
+  normalizeAadhaar,
+  normalizeBloodGroup,
+} from '@/lib/utils';
 import dayjs from 'dayjs';
 
 const { Option } = Select;
@@ -92,6 +100,8 @@ function ProfileContent() {
       setTimeout(() => {
         updateMemberProfile(user.memberId, {
           ...values,
+          aadhaar: normalizeAadhaar(values.aadhaar),
+          bloodGroup: normalizeBloodGroup(values.bloodGroup),
           dob: values.dob ? values.dob.format('YYYY-MM-DD') : user.dob,
         });
         setSaving(false);
@@ -366,10 +376,12 @@ function ProfileContent() {
                       fatherName: user.fatherName,
                       whatsapp: user.whatsapp,
                       altMobile: user.altMobile,
-                      email: user.email,
-                      aadhaar: user.aadhaar,
-                      bloodGroup: user.bloodGroup,
-                      dob: user.dob ? dayjs(user.dob) : undefined,
+                      email: isInvalidEmail(user.email) ? '' : user.email,
+                      aadhaar: normalizeAadhaar(user.aadhaar),
+                      bloodGroup: isInvalidBloodGroup(user.bloodGroup)
+                        ? undefined
+                        : normalizeBloodGroup(user.bloodGroup),
+                      dob: user.dob && !isInvalidDob(user.dob) ? dayjs(user.dob) : undefined,
                     }}
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -407,24 +419,57 @@ function ProfileContent() {
                       <Form.Item
                         label={<span className="text-xs font-bold text-gray-700">Email ID *</span>}
                         name="email"
-                        rules={[{ required: true, type: 'email', message: 'Please enter email' }]}
+                        rules={[
+                          { required: true, type: 'email', message: 'Please enter a valid email' },
+                          {
+                            validator: (_, value) =>
+                              !value || !isInvalidEmail(value)
+                                ? Promise.resolve()
+                                : Promise.reject(
+                                    new Error('Placeholder email (user*@kpns.in) is invalid.')
+                                  ),
+                          },
+                        ]}
                       >
-                        <Input size="large" className="rounded-xl" />
+                        <Input size="large" className="rounded-xl" placeholder="yourname@gmail.com" />
                       </Form.Item>
 
                       <Form.Item
                         label={<span className="text-xs font-bold text-gray-700">Aadhaar Number</span>}
                         name="aadhaar"
+                        rules={[
+                          {
+                            validator: (_, value) => {
+                              const digits = normalizeAadhaar(value);
+                              if (!digits || digits.length === 12) return Promise.resolve();
+                              return Promise.reject(new Error('Enter a valid 12-digit Aadhaar number'));
+                            },
+                          },
+                        ]}
                       >
-                        <Input size="large" className="rounded-xl" maxLength={12} />
+                        <Input
+                          size="large"
+                          inputMode="numeric"
+                          className="rounded-xl font-mono tracking-wider"
+                          maxLength={12}
+                          placeholder="12-digit Aadhaar number"
+                        />
                       </Form.Item>
 
                       <Form.Item
                         label={<span className="text-xs font-bold text-gray-700">Blood Group *</span>}
                         name="bloodGroup"
-                        rules={[{ required: true, message: 'Select blood group' }]}
+                        rules={[
+                          { required: true, message: 'Select blood group' },
+                          {
+                            validator: (_, value) =>
+                              !value || !isInvalidBloodGroup(value)
+                                ? Promise.resolve()
+                                : Promise.reject(new Error('Please select a valid blood group')),
+                          },
+                        ]}
                       >
-                        <Select size="large" className="rounded-xl">
+                        <Select size="large" className="rounded-xl" placeholder="Select blood group">
                           {BLOOD_GROUPS.map((bg) => (
                             <Option key={bg} value={bg}>
                               {bg}
@@ -436,12 +481,23 @@ function ProfileContent() {
                       <Form.Item
                         label={<span className="text-xs font-bold text-gray-700">Date of Birth *</span>}
                         name="dob"
-                        rules={[{ required: true, message: 'Select date of birth' }]}
+                        rules={[
+                          { required: true, message: 'Select date of birth' },
+                          {
+                            validator: (_, value) =>
+                              !value || !isInvalidDob(value.format('YYYY-MM-DD'))
+                                ? Promise.resolve()
+                                : Promise.reject(
+                                    new Error('01-01-1934 is invalid. Please select your real DOB.')
+                                  ),
+                          },
+                        ]}
                       >
                         <DatePicker
                           className="w-full rounded-xl"
                           size="large"
                           format="DD-MM-YYYY"
+                          placeholder="Select Date of Birth"
                         />
                       </Form.Item>
                     </div>
@@ -615,7 +671,7 @@ function ProfileContent() {
 export default function MemberProfilePage() {
   return (
     <MemberLayout>
-      <Suspense fallback={<div className="py-10 text-center">Loading profile...</div>}>
+      <Suspense fallback={<ProfilePageSkeleton />}>
         <ProfileContent />
       </Suspense>
     </MemberLayout>

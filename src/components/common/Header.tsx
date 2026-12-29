@@ -51,6 +51,23 @@ export const Header: React.FC = () => {
   const isAdmin = mounted && (currentRole === 'ADMIN' || currentRole === 'SUPERADMIN');
   const canViewMemberDues = mounted && hasMemberDuesAccess(currentUser, currentRole, members);
 
+  const isDrawerRouteActive = (href: string) => {
+    if (href === '/') return pathname === '/';
+    if (href === '/admin/dashboard') return pathname === '/admin/dashboard';
+    if (href === '/member/dashboard') return pathname === '/member/dashboard';
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const drawerItemClass = (href: string) =>
+    `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition ${
+      isDrawerRouteActive(href)
+        ? 'bg-[#3447AA] text-white font-bold shadow-sm shadow-[#3447AA]/20'
+        : 'hover:bg-gray-100 text-gray-700 font-medium'
+    }`;
+
+  const drawerIconClass = (href: string) =>
+    `text-base ${isDrawerRouteActive(href) ? 'text-white' : 'text-[#3447AA]'}`;
+
   const userMenuItems: MenuProps['items'] = [
     {
       key: 'user-info',
@@ -341,56 +358,61 @@ export const Header: React.FC = () => {
           <Link
             href="/"
             onClick={() => setMobileDrawerOpen(false)}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+            className={drawerItemClass('/')}
           >
-            <HomeOutlined className="text-base text-[#3447AA]" />
+            <HomeOutlined className={drawerIconClass('/')} />
             <span>Home</span>
           </Link>
 
           <Link
             href="/about"
             onClick={() => setMobileDrawerOpen(false)}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+            className={drawerItemClass('/about')}
           >
-            <FileTextOutlined className="text-base text-[#3447AA]" />
+            <FileTextOutlined className={drawerIconClass('/about')} />
             <span>About Us</span>
           </Link>
 
           <Link
             href="/team"
             onClick={() => setMobileDrawerOpen(false)}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+            className={drawerItemClass('/team')}
           >
-            <TeamOutlined className="text-base text-[#3447AA]" />
+            <TeamOutlined className={drawerIconClass('/team')} />
             <span>Team KPNS</span>
           </Link>
 
           <Link
             href="/contact"
             onClick={() => setMobileDrawerOpen(false)}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+            className={drawerItemClass('/contact')}
           >
-            <MailOutlined className="text-base text-[#3447AA]" />
+            <MailOutlined className={drawerIconClass('/contact')} />
             <span>Contact Us</span>
           </Link>
 
           <button
+            type="button"
             onClick={() => {
               setMobileDrawerOpen(false);
               setDonationModalOpen(true);
             }}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-pink-50 hover:bg-pink-100 text-[#3447AA] font-bold text-sm border border-pink-200 text-left transition cursor-pointer"
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left transition cursor-pointer ${
+              donationModalOpen
+                ? 'bg-[#3447AA] text-white font-bold shadow-sm shadow-[#3447AA]/20'
+                : 'hover:bg-pink-50 text-gray-700 font-medium'
+            }`}
           >
-            <HeartFilled className="text-base text-pink-500" />
+            <HeartFilled className={`text-base ${donationModalOpen ? 'text-pink-200' : 'text-pink-500'}`} />
             <span>Donate Us</span>
           </button>
 
           <Link
             href="/register"
             onClick={() => setMobileDrawerOpen(false)}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+            className={drawerItemClass('/register')}
           >
-            <FileTextOutlined className="text-base text-[#3447AA]" />
+            <FileTextOutlined className={drawerIconClass('/register')} />
             <span>Become a Member (Register)</span>
           </Link>
 
@@ -402,51 +424,51 @@ export const Header: React.FC = () => {
               <Link
                 href="/member/dashboard"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/member/dashboard')}
               >
-                <DashboardOutlined className="text-base text-[#3447AA]" />
+                <DashboardOutlined className={drawerIconClass('/member/dashboard')} />
                 <span>Dashboard</span>
               </Link>
               <Link
                 href="/member/profile"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/member/profile')}
               >
-                <UserOutlined className="text-base text-[#3447AA]" />
+                <UserOutlined className={drawerIconClass('/member/profile')} />
                 <span>My Profile</span>
               </Link>
               <Link
                 href="/member/transactions"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/member/transactions')}
               >
-                <WalletOutlined className="text-base text-[#3447AA]" />
+                <WalletOutlined className={drawerIconClass('/member/transactions')} />
                 <span>My Transactions &amp; Dues</span>
               </Link>
               {canViewMemberDues && (
                 <Link
                   href="/admin/dues"
                   onClick={() => setMobileDrawerOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-sm border border-amber-200/80"
+                  className={drawerItemClass('/admin/dues')}
                 >
-                  <AuditOutlined className="text-base text-amber-700" />
+                  <AuditOutlined className={drawerIconClass('/admin/dues')} />
                   <span>All Member Dues</span>
                 </Link>
               )}
               <Link
                 href="/member/password"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/member/password')}
               >
-                <KeyOutlined className="text-base text-[#3447AA]" />
+                <KeyOutlined className={drawerIconClass('/member/password')} />
                 <span>Change Password</span>
               </Link>
               <Link
                 href="/member/notifications"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/member/notifications')}
               >
-                <BellOutlined className="text-base text-[#3447AA]" />
+                <BellOutlined className={drawerIconClass('/member/notifications')} />
                 <span>Notifications</span>
               </Link>
             </>
@@ -460,81 +482,81 @@ export const Header: React.FC = () => {
               <Link
                 href="/admin/dashboard"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/admin/dashboard')}
               >
-                <DashboardOutlined className="text-base text-[#3447AA]" />
+                <DashboardOutlined className={drawerIconClass('/admin/dashboard')} />
                 <span>Admin Dashboard</span>
               </Link>
               <Link
                 href="/admin/applications"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/admin/applications')}
               >
-                <FileTextOutlined className="text-base text-[#3447AA]" />
+                <FileTextOutlined className={drawerIconClass('/admin/applications')} />
                 <span>Applications</span>
               </Link>
               <Link
                 href="/admin/members"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/admin/members')}
               >
-                <TeamOutlined className="text-base text-[#3447AA]" />
+                <TeamOutlined className={drawerIconClass('/admin/members')} />
                 <span>Members Directory</span>
               </Link>
               <Link
                 href="/admin/dues"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/admin/dues')}
               >
-                <WalletOutlined className="text-base text-[#3447AA]" />
+                <WalletOutlined className={drawerIconClass('/admin/dues')} />
                 <span>Member Dues</span>
               </Link>
               <Link
                 href="/admin/messages"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/admin/messages')}
               >
-                <MessageOutlined className="text-base text-[#3447AA]" />
+                <MessageOutlined className={drawerIconClass('/admin/messages')} />
                 <span>Inquiries &amp; Messages</span>
               </Link>
               <Link
                 href="/admin/posts"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/admin/posts')}
               >
-                <FileImageOutlined className="text-base text-[#3447AA]" />
+                <FileImageOutlined className={drawerIconClass('/admin/posts')} />
                 <span>Activity Posts</span>
               </Link>
               <Link
                 href="/admin/birthdays"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/admin/birthdays')}
               >
-                <GiftOutlined className="text-base text-[#3447AA]" />
+                <GiftOutlined className={drawerIconClass('/admin/birthdays')} />
                 <span>Birthdays</span>
               </Link>
               <Link
                 href="/admin/reports"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/admin/reports')}
               >
-                <FileTextOutlined className="text-base text-[#3447AA]" />
+                <FileTextOutlined className={drawerIconClass('/admin/reports')} />
                 <span>Reports</span>
               </Link>
               <Link
                 href="/admin/activity-logs"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/admin/activity-logs')}
               >
-                <FileTextOutlined className="text-base text-[#3447AA]" />
+                <FileTextOutlined className={drawerIconClass('/admin/activity-logs')} />
                 <span>Activity Logs</span>
               </Link>
               <Link
                 href="/admin/settings"
                 onClick={() => setMobileDrawerOpen(false)}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-gray-100 text-gray-700 font-medium text-sm"
+                className={drawerItemClass('/admin/settings')}
               >
-                <SettingOutlined className="text-base text-[#3447AA]" />
+                <SettingOutlined className={drawerIconClass('/admin/settings')} />
                 <span>Club Settings</span>
               </Link>
             </>

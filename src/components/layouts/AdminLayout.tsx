@@ -13,17 +13,16 @@ import {
   SettingOutlined,
   LogoutOutlined,
   SwapOutlined,
-  LoadingOutlined,
   UserOutlined,
-  LockOutlined,
   MessageOutlined,
   FileImageOutlined,
   WalletOutlined,
 } from '@ant-design/icons';
 import { Header } from '@/components/common/Header';
 import { MobileBottomNav } from '@/components/common/MobileBottomNav';
+import { PortalShellSkeleton } from '@/components/common/Skeletons';
 import { usePortal } from '@/context/portal-context';
-import { Button, Avatar, Spin, message } from 'antd';
+import { Button, Avatar, message } from 'antd';
 import { KPNS_COLORS } from '@/lib/constants';
 
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -72,16 +71,9 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
     { label: 'Club Settings', href: '/admin/settings', icon: <SettingOutlined /> },
   ];
 
-  // If loading or unauthorized, show spinner
+  // If loading or unauthorized, show skeleton
   if (isLoading || !currentUser || !isAdmin) {
-    return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center items-center">
-        <Spin indicator={<LoadingOutlined style={{ fontSize: 36, color: '#3447AA' }} spin />} />
-        <p className="mt-4 text-xs font-semibold text-gray-500">
-          Loading admin panel...
-        </p>
-      </div>
-    );
+    return <PortalShellSkeleton />;
   }
 
   return (
