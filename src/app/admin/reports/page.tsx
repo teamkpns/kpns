@@ -1,11 +1,15 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { App, Button, Empty, Modal, Progress, Select, Tag } from 'antd';
 import {
+  ArrowLeftOutlined,
   CalendarOutlined,
   CheckCircleFilled,
   ClockCircleFilled,
+  CrownFilled,
   DownloadOutlined,
   EnvironmentOutlined,
   EyeOutlined,
@@ -17,12 +21,16 @@ import {
   WarningFilled,
 } from '@ant-design/icons';
 import { AdminLayout } from '@/components/layouts/AdminLayout';
+import { MemberLayout } from '@/components/layouts/MemberLayout';
+import { PortalShellSkeleton } from '@/components/common/Skeletons';
 import { usePortal } from '@/context/portal-context';
 import { BLOOD_GROUPS, DEFAULT_CLUB_SETTINGS } from '@/lib/constants';
 import {
   calculateProfileCompletion,
   formatDate,
+  getEffectiveCommitteeRole,
   getProfileFieldIssues,
+  hasReportsAccess,
   isInvalidBloodGroup,
   isInvalidDob,
   normalizeAadhaar,
@@ -83,9 +91,11 @@ function getAdmissionYear(dateStr?: string | null): number | null {
   return d.getFullYear();
 }
 
-export default function AdminReportsPage() {
+function ReportsContent() {
   const { message } = App.useApp();
-  const { members, applications, activityLogs, clubSettings } = usePortal();
+  const { currentUser, currentRole, members, applications, activityLogs, clubSettings } = usePortal();
+  const isAdmin = currentRole === 'ADMIN' || currentRole === 'SUPERADMIN';
+  const effectiveCommitteeRole = getEffectiveCommitteeRole(currentUser, members);
   const [activeReportModal, setActiveReportModal] = useState<ReportId | null>(null);
   const [inactivityFilter, setInactivityFilter] = useState<InactivityFilter>('30');
 
@@ -648,11 +658,22 @@ export default function AdminReportsPage() {
   const activeReportData = activeReportModal ? buildReportData(activeReportModal) : null;
 
   return (
-    <AdminLayout>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
           <div>
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <Link
+                href={isAdmin ? '/admin/dashboard' : '/member/dashboard'}
+                className="text-xs font-semibold text-gray-500 hover:text-[#3447AA] inline-flex items-center gap-1"
+              >
+                <ArrowLeftOutlined /> Back to {isAdmin ? 'Admin' : 'Member'} Dashboard
+              </Link>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-extrabold uppercase">
+                <CrownFilled className="text-amber-500" />
+                {isAdmin ? 'Admin Access' : effectiveCommitteeRole || 'Committee Member'}
+              </span>
+            </div>
             <span className="text-xs font-bold uppercase tracking-wider text-[#3447AA]">
               Statistical Insights
             </span>
@@ -965,6 +986,45 @@ export default function AdminReportsPage() {
           )}
         </Modal>
       </div>
-    </AdminLayout>
+  );
+}
+
+export default function AdminReportsPage() {
+  const router = useRouter();
+  const { message } = App.useApp();
+  const { currentUser, currentRole, members, isLoading } = usePortal();
+
+  const isAdmin = currentRole === 'ADMIN' || currentRole === 'SUPERADMIN';
+  const canViewReports = hasReportsAccess(currentUser, currentRole, members);
+
+  useEffect(() => {
+    if (!isLoading) {
+      if (!currentUser) {
+        router.replace(`/login?redirect=${encodeURIComponent('/admin/reports')}`);
+      } else if (!canViewReports) {
+        message.warning(
+          'Access restricted: Only Admin and Managing Committee members can view Reports & Analytics.'
+        );
+        router.replace('/member/dashboard');
+      }
+    }
+  }, [currentUser, isLoading, canViewReports, router, message]);
+
+  if (isLoading || !currentUser || !canViewReports) {
+    return <PortalShellSkeleton />;
+  }
+
+  if (isAdmin) {
+    return (
+      <AdminLayout>
+        <ReportsContent />
+      </AdminLayout>
+    );
+  }
+
+  return (
+    <MemberLayout>
+      <ReportsContent />
+    </MemberLayout>
   );
 }

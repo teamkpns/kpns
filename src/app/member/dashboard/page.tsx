@@ -16,17 +16,19 @@ import {
   WalletOutlined,
   CrownFilled,
   TeamOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 import { MemberLayout } from '@/components/layouts/MemberLayout';
 import { ProfileCompletionCard } from '@/components/common/ProfileCompletionCard';
 import { StatusTag } from '@/components/common/StatusTag';
 import { usePortal } from '@/context/portal-context';
 import { KPNS_COLORS } from '@/lib/constants';
-import { calculateProfileCompletion, formatDate, hasMemberDuesAccess } from '@/lib/utils';
+import { calculateProfileCompletion, formatDate, hasMemberDuesAccess, hasReportsAccess } from '@/lib/utils';
 
 export default function MemberDashboardPage() {
   const { currentUser, currentRole, members, clubSettings, updateMemberProfile } = usePortal();
   const canViewMemberDues = hasMemberDuesAccess(currentUser, currentRole, members);
+  const canViewReports = hasReportsAccess(currentUser, currentRole, members);
 
   // Greeting based on time
   const getGreeting = () => {
@@ -147,6 +149,15 @@ export default function MemberDashboardPage() {
                   >
                     <WalletOutlined />
                     <span>All Member Dues</span>
+                  </Link>
+                )}
+                {canViewReports && (
+                  <Link
+                    href="/admin/reports"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#3447AA] hover:bg-[#283887] text-white text-xs font-bold shadow-xs transition"
+                  >
+                    <BarChartOutlined />
+                    <span>Reports &amp; Analytics</span>
                   </Link>
                 )}
                 <Link

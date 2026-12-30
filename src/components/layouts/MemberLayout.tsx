@@ -12,6 +12,7 @@ import {
   SwapOutlined,
   WalletOutlined,
   AuditOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 import { Button, Avatar } from 'antd';
 import { Header } from '@/components/common/Header';
@@ -19,7 +20,7 @@ import { MobileBottomNav } from '@/components/common/MobileBottomNav';
 import { PortalShellSkeleton } from '@/components/common/Skeletons';
 import { usePortal } from '@/context/portal-context';
 import { KPNS_COLORS } from '@/lib/constants';
-import { hasMemberDuesAccess } from '@/lib/utils';
+import { hasMemberDuesAccess, hasReportsAccess } from '@/lib/utils';
 
 export const MemberLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
@@ -28,6 +29,8 @@ export const MemberLayout: React.FC<{ children: React.ReactNode }> = ({ children
   const unread = notifications.filter((n) => !n.read).length;
   const isAdmin = currentRole === 'ADMIN' || currentRole === 'SUPERADMIN';
   const canViewMemberDues = hasMemberDuesAccess(currentUser, currentRole, members);
+  const canViewReports = hasReportsAccess(currentUser, currentRole, members);
+  const showCommitteeSection = canViewMemberDues || canViewReports;
 
   // Protect member routes: Only authenticated users can view
   useEffect(() => {
@@ -46,18 +49,21 @@ export const MemberLayout: React.FC<{ children: React.ReactNode }> = ({ children
     { label: 'Dashboard', href: '/member/dashboard', icon: <DashboardOutlined /> },
     { label: 'My Profile', href: '/member/profile', icon: <UserOutlined /> },
     { label: 'Transactions', href: '/member/transactions', icon: <WalletOutlined /> },
-    ...(canViewMemberDues
-      ? [
-          {
-            label: 'All Member Dues',
-            href: '/admin/dues',
-            icon: <AuditOutlined />,
-            badgeText: 'Committee',
-          },
-        ]
-      : []),
     { label: 'Change Password', href: '/member/password', icon: <KeyOutlined /> },
     { label: 'Notifications', href: '/member/notifications', icon: <BellOutlined />, badge: unread },
+  ];
+
+  const committeeNavItems: Array<{
+    label: string;
+    href: string;
+    icon: React.ReactNode;
+  }> = [
+    ...(canViewMemberDues
+      ? [{ label: 'All Member Dues', href: '/admin/dues', icon: <AuditOutlined /> }]
+      : []),
+    ...(canViewReports
+      ? [{ label: 'Reports & Analytics', href: '/admin/reports', icon: <BarChartOutlined /> }]
+      : []),
   ];
 
   // If session is initializing or user is not authenticated, show skeleton
@@ -109,10 +115,10 @@ export const MemberLayout: React.FC<{ children: React.ReactNode }> = ({ children
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-sm transition ${
+                      className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition ${
                         isActive
-                          ? 'bg-[#3447AA] text-white shadow-sm shadow-[#3447AA]/20'
-                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                          ? 'bg-[#FBEAEB] text-[#3447AA] font-bold border border-pink-200/80 shadow-xs'
+                          : 'text-gray-600 font-semibold hover:bg-gray-50 hover:text-gray-900'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -140,6 +146,38 @@ export const MemberLayout: React.FC<{ children: React.ReactNode }> = ({ children
                   );
                 })}
               </div>
+
+              {/* Separate Committee Section */}
+              {showCommitteeSection && committeeNavItems.length > 0 && (
+                <div className="pt-2 border-t border-gray-100 space-y-1">
+                  <div className="px-3 py-1 text-[11px] font-bold tracking-wider text-amber-800/80 uppercase flex items-center justify-between">
+                    <span>Committee</span>
+                    <span className="bg-amber-100 text-amber-800 text-[9px] px-2 py-0.5 rounded font-extrabold">
+                      ACCESS
+                    </span>
+                  </div>
+
+                  {committeeNavItems.map((item) => {
+                    const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition ${
+                          isActive
+                            ? 'bg-[#FBEAEB] text-[#3447AA] font-bold border border-pink-200/80 shadow-xs'
+                            : 'text-gray-600 font-semibold hover:bg-amber-50/70 hover:text-gray-900'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="text-base">{item.icon}</span>
+                          <span>{item.label}</span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* Bottom Actions (Switch Role for Admin & Logout) */}
               <div className="pt-2 border-t border-gray-100 space-y-2">

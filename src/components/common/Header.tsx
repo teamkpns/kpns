@@ -23,12 +23,13 @@ import {
   WalletOutlined,
   HeartFilled,
   AuditOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 import { KPNSLogo } from './KPNSLogo';
 import { DonationModal } from './DonationModal';
 import { usePortal } from '@/context/portal-context';
 import { KPNS_COLORS } from '@/lib/constants';
-import { hasMemberDuesAccess } from '@/lib/utils';
+import { hasMemberDuesAccess, hasReportsAccess } from '@/lib/utils';
 
 export const Header: React.FC = () => {
   const pathname = usePathname();
@@ -50,6 +51,8 @@ export const Header: React.FC = () => {
   const isAuth = mounted && !!currentUser;
   const isAdmin = mounted && (currentRole === 'ADMIN' || currentRole === 'SUPERADMIN');
   const canViewMemberDues = mounted && hasMemberDuesAccess(currentUser, currentRole, members);
+  const canViewReports = mounted && hasReportsAccess(currentUser, currentRole, members);
+  const showCommitteeSection = canViewMemberDues || canViewReports;
 
   const isDrawerRouteActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -61,12 +64,11 @@ export const Header: React.FC = () => {
   const drawerItemClass = (href: string) =>
     `flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition ${
       isDrawerRouteActive(href)
-        ? 'bg-[#3447AA] text-white font-bold shadow-sm shadow-[#3447AA]/20'
+        ? 'bg-[#FBEAEB] text-[#3447AA] font-bold border border-pink-200/80 shadow-xs'
         : 'hover:bg-gray-100 text-gray-700 font-medium'
     }`;
 
-  const drawerIconClass = (href: string) =>
-    `text-base ${isDrawerRouteActive(href) ? 'text-white' : 'text-[#3447AA]'}`;
+  const drawerIconClass = (href: string) => 'text-base text-[#3447AA]';
 
   const userMenuItems: MenuProps['items'] = [
     {
@@ -138,15 +140,6 @@ export const Header: React.FC = () => {
             icon: <WalletOutlined />,
             label: <Link href="/member/transactions">My Transactions</Link>,
           },
-          ...(canViewMemberDues
-            ? [
-                {
-                  key: 'committee-dues',
-                  icon: <AuditOutlined />,
-                  label: <Link href="/admin/dues">All Member Dues</Link>,
-                },
-              ]
-            : []),
           {
             key: 'member-password',
             icon: <KeyOutlined />,
@@ -157,6 +150,40 @@ export const Header: React.FC = () => {
             icon: <BellOutlined />,
             label: <Link href="/member/notifications">Notifications</Link>,
           },
+          ...(showCommitteeSection
+            ? [
+                { type: 'divider' as const },
+                {
+                  key: 'committee-section',
+                  type: 'group' as const,
+                  label: (
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">
+                      Committee
+                    </span>
+                  ),
+                  children: [
+                    ...(canViewMemberDues
+                      ? [
+                          {
+                            key: 'committee-dues',
+                            icon: <AuditOutlined />,
+                            label: <Link href="/admin/dues">All Member Dues</Link>,
+                          },
+                        ]
+                      : []),
+                    ...(canViewReports
+                      ? [
+                          {
+                            key: 'committee-reports',
+                            icon: <BarChartOutlined />,
+                            label: <Link href="/admin/reports">Reports &amp; Analytics</Link>,
+                          },
+                        ]
+                      : []),
+                  ],
+                },
+              ]
+            : []),
         ]),
     { type: 'divider' },
     {
@@ -192,43 +219,43 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Center / Right Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600">
+        <nav className="hidden md:flex items-center gap-2 text-sm font-medium text-gray-600">
           <Link
             href="/"
-            className={`transition hover:text-[#3447AA] ${
-              pathname === '/' ? 'text-[#3447AA] font-semibold' : ''
+            className={`px-3 py-1.5 rounded-xl transition hover:text-[#3447AA] ${
+              pathname === '/' ? 'bg-[#FBEAEB] text-[#3447AA] font-bold' : 'hover:bg-gray-50'
             }`}
           >
             Home
           </Link>
           <Link
             href="/about"
-            className={`transition hover:text-[#3447AA] ${
-              pathname === '/about' ? 'text-[#3447AA] font-semibold' : ''
+            className={`px-3 py-1.5 rounded-xl transition hover:text-[#3447AA] ${
+              pathname === '/about' ? 'bg-[#FBEAEB] text-[#3447AA] font-bold' : 'hover:bg-gray-50'
             }`}
           >
             About Us
           </Link>
           <Link
             href="/team"
-            className={`transition hover:text-[#3447AA] ${
-              pathname === '/team' ? 'text-[#3447AA] font-semibold' : ''
+            className={`px-3 py-1.5 rounded-xl transition hover:text-[#3447AA] ${
+              pathname === '/team' ? 'bg-[#FBEAEB] text-[#3447AA] font-bold' : 'hover:bg-gray-50'
             }`}
           >
             Team KPNS
           </Link>
           <Link
             href="/contact"
-            className={`transition hover:text-[#3447AA] ${
-              pathname === '/contact' ? 'text-[#3447AA] font-semibold' : ''
+            className={`px-3 py-1.5 rounded-xl transition hover:text-[#3447AA] ${
+              pathname === '/contact' ? 'bg-[#FBEAEB] text-[#3447AA] font-bold' : 'hover:bg-gray-50'
             }`}
           >
             Contact Us
           </Link>
           <Link
             href="/register"
-            className={`transition hover:text-[#3447AA] ${
-              pathname === '/register' ? 'text-[#3447AA] font-semibold' : ''
+            className={`px-3 py-1.5 rounded-xl transition hover:text-[#3447AA] ${
+              pathname === '/register' ? 'bg-[#FBEAEB] text-[#3447AA] font-bold' : 'hover:bg-gray-50'
             }`}
           >
             Membership
@@ -238,8 +265,10 @@ export const Header: React.FC = () => {
           {isAuth && !isAdmin && (
             <Link
               href="/member/dashboard"
-              className={`transition hover:text-[#3447AA] ${
-                pathname.startsWith('/member') ? 'text-[#3447AA] font-semibold' : ''
+              className={`px-3 py-1.5 rounded-xl transition hover:text-[#3447AA] ${
+                pathname.startsWith('/member')
+                  ? 'bg-[#FBEAEB] text-[#3447AA] font-bold'
+                  : 'hover:bg-gray-50'
               }`}
             >
               Member Portal
@@ -251,16 +280,20 @@ export const Header: React.FC = () => {
             <>
               <Link
                 href="/admin/dashboard"
-                className={`transition hover:text-[#3447AA] font-bold ${
-                  pathname.startsWith('/admin') ? 'text-[#3447AA]' : 'text-blue-800'
+                className={`px-3 py-1.5 rounded-xl transition hover:text-[#3447AA] font-bold ${
+                  pathname.startsWith('/admin')
+                    ? 'bg-[#FBEAEB] text-[#3447AA]'
+                    : 'text-blue-800 hover:bg-gray-50'
                 }`}
               >
                 Admin Portal
               </Link>
               <Link
                 href="/member/dashboard"
-                className={`transition hover:text-[#3447AA] ${
-                  pathname.startsWith('/member') ? 'text-[#3447AA] font-semibold' : ''
+                className={`px-3 py-1.5 rounded-xl transition hover:text-[#3447AA] ${
+                  pathname.startsWith('/member')
+                    ? 'bg-[#FBEAEB] text-[#3447AA] font-bold'
+                    : 'hover:bg-gray-50'
                 }`}
               >
                 Member Portal
@@ -399,11 +432,11 @@ export const Header: React.FC = () => {
             }}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left transition cursor-pointer ${
               donationModalOpen
-                ? 'bg-[#3447AA] text-white font-bold shadow-sm shadow-[#3447AA]/20'
+                ? 'bg-[#FBEAEB] text-[#3447AA] font-bold border border-pink-200/80 shadow-xs'
                 : 'hover:bg-pink-50 text-gray-700 font-medium'
             }`}
           >
-            <HeartFilled className={`text-base ${donationModalOpen ? 'text-pink-200' : 'text-pink-500'}`} />
+            <HeartFilled className="text-base text-pink-500" />
             <span>Donate Us</span>
           </button>
 
@@ -445,16 +478,6 @@ export const Header: React.FC = () => {
                 <WalletOutlined className={drawerIconClass('/member/transactions')} />
                 <span>My Transactions &amp; Dues</span>
               </Link>
-              {canViewMemberDues && (
-                <Link
-                  href="/admin/dues"
-                  onClick={() => setMobileDrawerOpen(false)}
-                  className={drawerItemClass('/admin/dues')}
-                >
-                  <AuditOutlined className={drawerIconClass('/admin/dues')} />
-                  <span>All Member Dues</span>
-                </Link>
-              )}
               <Link
                 href="/member/password"
                 onClick={() => setMobileDrawerOpen(false)}
@@ -471,6 +494,34 @@ export const Header: React.FC = () => {
                 <BellOutlined className={drawerIconClass('/member/notifications')} />
                 <span>Notifications</span>
               </Link>
+
+              {showCommitteeSection && (
+                <>
+                  <div className="border-t border-gray-100 my-2 pt-2 text-xs font-bold text-amber-700 uppercase tracking-wider px-3">
+                    Committee
+                  </div>
+                  {canViewMemberDues && (
+                    <Link
+                      href="/admin/dues"
+                      onClick={() => setMobileDrawerOpen(false)}
+                      className={drawerItemClass('/admin/dues')}
+                    >
+                      <AuditOutlined className={drawerIconClass('/admin/dues')} />
+                      <span>All Member Dues</span>
+                    </Link>
+                  )}
+                  {canViewReports && (
+                    <Link
+                      href="/admin/reports"
+                      onClick={() => setMobileDrawerOpen(false)}
+                      className={drawerItemClass('/admin/reports')}
+                    >
+                      <BarChartOutlined className={drawerIconClass('/admin/reports')} />
+                      <span>Reports &amp; Analytics</span>
+                    </Link>
+                  )}
+                </>
+              )}
             </>
           )}
 

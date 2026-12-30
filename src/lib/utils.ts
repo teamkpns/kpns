@@ -408,9 +408,10 @@ export function getEffectiveCommitteeRole(
 }
 
 /**
- * Checks whether the current user can view the All Member Dues (Event / Subscription) page.
+ * Checks whether the current user can view Committee-level tools
+ * (All Member Dues and Reports & Analytics).
  * Allowed: Admin / Superadmin, plus Managing Committee members
- * (President & General Secretary, Secretaries & Portfolio In-Charge, Executive Committee Members).
+ * (President & General Secretary, Administrative Office Bearers, Executive Committee Members).
  */
 export function hasMemberDuesAccess(
   currentUser: Member | null | undefined,
@@ -428,4 +429,17 @@ export function hasMemberDuesAccess(
   return MEMBER_DUES_ALLOWED_COMMITTEE_ROLES.some(
     (allowed) => allowed.toLowerCase() === normalized
   );
+}
+
+/**
+ * Checks whether the current user can view the Reports & Analytics page.
+ * Allowed: Admin / Superadmin, President & General Secretary,
+ * Administrative Office Bearers, and Executive Committee Members.
+ */
+export function hasReportsAccess(
+  currentUser: Member | null | undefined,
+  currentRole: UserRole | string | null | undefined,
+  members: Member[] = []
+): boolean {
+  return hasMemberDuesAccess(currentUser, currentRole, members);
 }

@@ -36,7 +36,6 @@ import dayjs from 'dayjs';
 import { MemberLayout } from '@/components/layouts/MemberLayout';
 import { TransactionsPageSkeleton } from '@/components/common/Skeletons';
 import { usePortal } from '@/context/portal-context';
-import { transactionsSupabase } from '@/lib/supabase/transactions-client';
 import { KPNS_COLORS } from '@/lib/constants';
 
 interface TransactionRecord {
@@ -116,81 +115,34 @@ export default function MemberTransactionsPage() {
       setErrorMsg(null);
 
       try {
-        const memCode = currentUser.memberId.trim();
-
-        // 1. Find member in kpns1935 backend
-        const { data: memberMatches, error: memberErr } = await transactionsSupabase
-          .from('members')
-          .select('*')
-          .ilike('member_code', memCode);
-
-        if (memberErr) {
-          throw new Error('Could not connect to transactions ledger: ' + memberErr.message);
+        const params = new URLSearchParams({
+          mode: 'member',
+          memberCode: currentUser.memberId.trim(),
+        });
+        if (currentUser.name) {
+          params.set('name', currentUser.name.trim());
         }
 
-        let matchedMember = memberMatches && memberMatches.length > 0 ? memberMatches[0] : null;
+        const response = await fetch(`/api/ledger?${params.toString()}`, {
+          cache: 'no-store',
+        });
+        const payload = await response.json();
 
-        // Fallback by name if code did not match directly
-        if (!matchedMember && currentUser.name) {
-          const cleanName = currentUser.name.trim();
-          const { data: nameMatches } = await transactionsSupabase
-            .from('members')
-            .select('*')
-            .ilike('name', '%' + cleanName + '%')
-            .limit(1);
-          if (nameMatches && nameMatches.length > 0) {
-            matchedMember = nameMatches[0];
-          }
+        if (!response.ok) {
+          throw new Error(payload?.error || 'Could not connect to transactions ledger.');
         }
 
-        // 2. Fetch all events for dues & event title mapping
-        const { data: eventsData, error: eventsErr } = await transactionsSupabase
-          .from('events')
-          .select('*')
-          .order('event_date', { ascending: false });
+        setEvents(payload.events || []);
+        setAllDuesEventIds(new Set<number>(payload.allDuesEventIds || []));
 
-        if (eventsErr) {
-          console.warn('Could not load events:', eventsErr);
-        } else {
-          setEvents(eventsData || []);
-        }
-
-        // 2b. Fetch distinct event_ids that have any event_dues rows (assignment-based events)
-        const { data: allDuesData } = await transactionsSupabase
-          .from('event_dues')
-          .select('event_id');
-
-        if (allDuesData && allDuesData.length > 0) {
-          const ids = new Set<number>(allDuesData.map((d: { event_id: number }) => d.event_id));
-          setAllDuesEventIds(ids);
-        }
-
-        if (matchedMember) {
-          setBackendMember(matchedMember);
-
-          // 3. Fetch all transactions for this member
-          const { data: txData, error: txErr } = await transactionsSupabase
-            .from('transactions')
-            .select('*')
-            .eq('member_id', matchedMember.id)
-            .order('created_at', { ascending: false });
-
-          if (txErr) {
-            throw new Error('Failed to fetch transaction logs: ' + txErr.message);
-          }
-
-          setTransactions(txData || []);
-
-          // 4. Fetch event_dues assignments for this member
-          const { data: duesData } = await transactionsSupabase
-            .from('event_dues')
-            .select('*')
-            .eq('member_id', matchedMember.id);
-
-          setEventDues(duesData || []);
+        if (payload.member) {
+          setBackendMember(payload.member);
+          setTransactions(payload.transactions || []);
+          setEventDues(payload.eventDues || []);
         } else {
           setBackendMember(null);
           setTransactions([]);
+          setEventDues([]);
         }
       } catch (err: any) {
         console.error('Error in fetchTransactionData:', err);

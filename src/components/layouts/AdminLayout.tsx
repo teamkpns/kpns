@@ -125,10 +125,10 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-sm transition ${
+                      className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition ${
                         isActive
-                          ? 'bg-[#3447AA] text-white shadow-sm shadow-[#3447AA]/20'
-                          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                          ? 'bg-[#FBEAEB] text-[#3447AA] font-bold border border-pink-200/80 shadow-xs'
+                          : 'text-gray-600 font-semibold hover:bg-gray-50 hover:text-gray-900'
                       }`}
                     >
                       <div className="flex items-center gap-3">

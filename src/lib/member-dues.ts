@@ -1,5 +1,4 @@
 import dayjs from 'dayjs';
-import { transactionsSupabase } from '@/lib/supabase/transactions-client';
 import { Member } from '@/types';
 
 export type DuesCategory = 'EVENT' | 'SUBSCRIPTION';
@@ -113,38 +112,20 @@ export function classifyLedgerCategory(title: string): DuesCategory {
   return 'EVENT';
 }
 
-async function fetchAllRows<T>(table: string, orderBy?: { column: string; ascending: boolean }): Promise<T[]> {
-  const pageSize = 1000;
-  let from = 0;
-  const results: T[] = [];
-
-  while (true) {
-    let query = transactionsSupabase.from(table).select('*').range(from, from + pageSize - 1);
-    if (orderBy) {
-      query = query.order(orderBy.column, { ascending: orderBy.ascending });
-    }
-    const { data, error } = await query;
-    if (error) {
-      throw new Error(`Failed loading ${table}: ${error.message}`);
-    }
-    const chunk = (data || []) as T[];
-    results.push(...chunk);
-    if (chunk.length < pageSize) break;
-    from += pageSize;
-  }
-
-  return results;
-}
-
 export async function fetchAndComputeAllMemberDues(
   portalMembers: Member[] = []
 ): Promise<AllMemberDuesSnapshot> {
-  const [ledgerMembers, events, eventDues, transactions] = await Promise.all([
-    fetchAllRows<LedgerMemberRecord>('members', { column: 'name', ascending: true }),
-    fetchAllRows<LedgerEventRecord>('events', { column: 'event_date', ascending: false }),
-    fetchAllRows<LedgerEventDueRecord>('event_dues'),
-    fetchAllRows<LedgerTransactionRecord>('transactions', { column: 'created_at', ascending: false }),
-  ]);
+  const response = await fetch('/api/ledger?mode=all', { cache: 'no-store' });
+  const payload = await response.json();
+
+  if (!response.ok) {
+    throw new Error(payload?.error || 'Unable to load member dues ledger.');
+  }
+
+  const ledgerMembers = (payload.members || []) as LedgerMemberRecord[];
+  const events = (payload.events || []) as LedgerEventRecord[];
+  const eventDues = (payload.eventDues || []) as LedgerEventDueRecord[];
+  const transactions = (payload.transactions || []) as LedgerTransactionRecord[];
 
   // Index portal members by memberId / phone / name for committee role enrichment
   const portalByCode = new Map<string, Member>();

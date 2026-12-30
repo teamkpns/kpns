@@ -22,10 +22,11 @@ import {
   FileImageOutlined,
   WalletOutlined,
   AuditOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 import { usePortal } from '@/context/portal-context';
 import { KPNSLogo } from './KPNSLogo';
-import { hasMemberDuesAccess } from '@/lib/utils';
+import { hasMemberDuesAccess, hasReportsAccess } from '@/lib/utils';
 
 export const MobileBottomNav: React.FC = () => {
   const pathname = usePathname();
@@ -37,6 +38,8 @@ export const MobileBottomNav: React.FC = () => {
   const isAuth = !!currentUser;
   const isAdmin = currentRole === 'ADMIN' || currentRole === 'SUPERADMIN';
   const canViewMemberDues = hasMemberDuesAccess(currentUser, currentRole, members);
+  const canViewReports = hasReportsAccess(currentUser, currentRole, members);
+  const showCommitteeSection = canViewMemberDues || canViewReports;
 
   // Navigation targets based on role
   const homeHref = isAuth
@@ -64,7 +67,7 @@ export const MobileBottomNav: React.FC = () => {
           href={homeHref}
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition ${
             pathname === homeHref || (pathname === '/' && !isAuth)
-              ? 'text-[#3447AA] font-bold'
+              ? 'bg-[#FBEAEB] text-[#3447AA] font-bold'
               : 'text-gray-500 hover:text-gray-900'
           }`}
         >
@@ -78,7 +81,7 @@ export const MobileBottomNav: React.FC = () => {
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition ${
             (isAuth && (pathname.includes('/profile') || (isAdmin && pathname.includes('/settings')))) ||
             (!isAuth && pathname === '/about')
-              ? 'text-[#3447AA] font-bold'
+              ? 'bg-[#FBEAEB] text-[#3447AA] font-bold'
               : 'text-gray-500 hover:text-gray-900'
           }`}
         >
@@ -98,7 +101,7 @@ export const MobileBottomNav: React.FC = () => {
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition relative ${
             (isAuth && (pathname.includes('/notifications') || pathname.includes('/applications'))) ||
             (!isAuth && pathname === '/team')
-              ? 'text-[#3447AA] font-bold'
+              ? 'bg-[#FBEAEB] text-[#3447AA] font-bold'
               : 'text-gray-500 hover:text-gray-900'
           }`}
         >
@@ -121,7 +124,7 @@ export const MobileBottomNav: React.FC = () => {
         <button
           onClick={() => setMoreDrawerOpen(true)}
           className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition ${
-            moreDrawerOpen ? 'text-[#3447AA] font-bold' : 'text-gray-500 hover:text-gray-900'
+            moreDrawerOpen ? 'bg-[#FBEAEB] text-[#3447AA] font-bold' : 'text-gray-500 hover:text-gray-900'
           }`}
         >
           <AppstoreOutlined className="text-xl" />
@@ -221,16 +224,6 @@ export const MobileBottomNav: React.FC = () => {
                   <WalletOutlined className="text-2xl text-[#3447AA] mb-1" />
                   <span className="text-xs font-semibold text-gray-800">Transactions</span>
                 </Link>
-                {canViewMemberDues && (
-                  <Link
-                    href="/admin/dues"
-                    onClick={() => setMoreDrawerOpen(false)}
-                    className="flex flex-col items-center p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition"
-                  >
-                    <AuditOutlined className="text-2xl text-amber-700 mb-1" />
-                    <span className="text-xs font-bold text-amber-900">Member Dues</span>
-                  </Link>
-                )}
                 <Link
                   href="/member/password"
                   onClick={() => setMoreDrawerOpen(false)}
@@ -272,6 +265,36 @@ export const MobileBottomNav: React.FC = () => {
                   <span className="text-xs font-semibold text-gray-800">Contact Us</span>
                 </Link>
               </div>
+
+              {showCommitteeSection && (
+                <div className="pt-2 border-t border-gray-100 space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800 px-1">
+                    Committee
+                  </p>
+                  <div className="grid grid-cols-2 gap-3 text-center">
+                    {canViewMemberDues && (
+                      <Link
+                        href="/admin/dues"
+                        onClick={() => setMoreDrawerOpen(false)}
+                        className="flex flex-col items-center p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition"
+                      >
+                        <AuditOutlined className="text-2xl text-amber-700 mb-1" />
+                        <span className="text-xs font-bold text-amber-900">All Member Dues</span>
+                      </Link>
+                    )}
+                    {canViewReports && (
+                      <Link
+                        href="/admin/reports"
+                        onClick={() => setMoreDrawerOpen(false)}
+                        className="flex flex-col items-center p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition"
+                      >
+                        <BarChartOutlined className="text-2xl text-amber-700 mb-1" />
+                        <span className="text-xs font-bold text-amber-900">Reports &amp; Analytics</span>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )}
 
               <div className="pt-2 border-t border-gray-100">
                 <Button
